@@ -4,6 +4,22 @@
 
 Einstein coordinates a review from scope to evidence extraction, critical appraisal and publication. It uses the user's language, defaulting to Spanish. Files under `codex/` are source profiles. Use the generated installer to materialize the complete skills and scripts.
 
+## Install
+
+Download [Instalar-Lestark-Einstein-V3.py](https://github.com/LeStark/agents/releases/download/einstein-v3.0.0/Instalar-Lestark-Einstein-V3.py) and [SHA256SUMS](https://github.com/LeStark/agents/releases/download/einstein-v3.0.0/SHA256SUMS). Use a normal user account, [Codex](https://developers.openai.com/codex/cli/) and 64-bit Python 3.12 with venv. Run from the download directory. Use `python3` if required on your system.
+
+```sh
+python Instalar-Lestark-Einstein-V3.py
+python Instalar-Lestark-Einstein-V3.py --comprobar
+python Instalar-Lestark-Einstein-V3.py --demo EinsteinDemo
+```
+
+The first command installs profiles and downloads packages into a dedicated Python environment. The demo needs a new or empty directory and no API keys. Open `EinsteinDemo/explorador.html` in a browser. Use `--sin-internet` to install files only, then run the normal command when online. Use `--iniciar` for interactive Codex CLI or ask for Lestark Einstein in a new Codex conversation. CLI prompts are passed as process arguments. Avoid confidential details there.
+
+Profiles go under `$CODEX_HOME/agents` (default `~/.codex/agents`). New skills go under `~/.agents/skills`. Identical legacy skills are reused. Recognized older coordinators are backed up before replacement. For a local conflict, keep your copy and compare it with source before trying again. An interrupted package download leaves the files in place. Re-run to finish installation.
+
+[Build and verification](../../docs/releasing.md) · [Expected digest](SHA256SUMS)
+
 ## Research team
 
 | Role | Assignment |
