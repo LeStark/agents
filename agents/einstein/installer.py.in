@@ -311,6 +311,8 @@ def main():
     agent,groups,team=bundle()
     old,pending,new_profiles=plan(agent,groups,team)
     cmd=cli()
+    extras_only = (old == agent and not pending and bool(new_profiles)
+                   and all(path.suffix != ".toml" for path, _ in new_profiles))
     if args.demo:
         print("Preparando la demostración local...",flush=True)
         if old!=agent or pending or new_profiles:
@@ -343,7 +345,14 @@ def main():
             if actual!=agent or missing or profiles:
                 raise OSError("Instalación incompleta. Revisa los archivos indicados.")
         complete = True
-    print("\nAgente, 15 skills y 8 perfiles:", "verificados" if complete else "pendientes de instalación")
+    if args.comprobar and extras_only:
+        print("\nEinstein V3 ya está instalado con las 15 skills y los 8 perfiles.")
+        print("Solo faltan archivos complementarios de la distribución:")
+        for path, _ in new_profiles:
+            print("  -", path)
+        print("Ejecuta este instalador con --sin-internet para añadirlos sin descargar dependencias.")
+    else:
+        print("\nAgente, 15 skills y 8 perfiles:", "verificados" if complete else "pendientes de instalación")
     print("Agente:",AGENT)
     print("Skills de usuario:",SKILLS_HOME)
     if any((HOME/"skills"/n).is_dir() for n in SKILLS):
