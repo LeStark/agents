@@ -1,5 +1,9 @@
 # Einstein releases
 
+## 3.0.1
+
+The diagnostic command now distinguishes missing supplementary license files and template archives from a missing installation. It lists the files and offers an offline repair without touching existing profiles. The original 330 packaged resources are unchanged. The installer selects the available PyMuPDF 1.28.2 wheel on Intel Macs. Other platforms retain the 2.2 pin.
+
 ## 3.0.0
 
 First repository distribution of the portable V3. The installed coordinator, eight specialists and fifteen skill directories retain the original 330 file contents. The distribution adds the complete upstream Elsarticle archive for attribution and reuse. The three LeStark skills share a renderer and example in source. Packaging materializes independent copies for Codex.

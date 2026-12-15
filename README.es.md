@@ -8,11 +8,11 @@ Agentes especializados para Codex. Cada agente tiene su propia versión, documen
 
 | Agente | Entorno | Especialidad | Versión |
 | --- | --- | --- | --- |
-| [Lestark Einstein](agents/einstein/docs/guia.md) | Codex | Revisión bibliográfica, mapas de evidencia e informes científicos | 3.0.0 |
+| [Lestark Einstein](agents/einstein/docs/guia.md) | Codex | Revisión bibliográfica, mapas de evidencia e informes científicos | 3.0.1 |
 
 ### Lestark Einstein
 
-**[Descargar instalador para Codex](https://github.com/LeStark/agents/releases/download/einstein-v3.0.0/Instalar-Lestark-Einstein-V3.py)** · [SHA-256](https://github.com/LeStark/agents/releases/download/einstein-v3.0.0/SHA256SUMS) · [Guía de inicio](agents/einstein/docs/guia.md)
+**[Descargar instalador para Codex](https://github.com/LeStark/agents/releases/download/einstein-v3.0.1/Instalar-Lestark-Einstein-V3.py)** · [SHA-256](https://github.com/LeStark/agents/releases/download/einstein-v3.0.1/SHA256SUMS) · [Guía de inicio](agents/einstein/docs/guia.md)
 
 ```sh
 python Instalar-Lestark-Einstein-V3.py

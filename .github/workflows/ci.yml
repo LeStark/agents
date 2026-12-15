@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest, macos-15-intel]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     env:
@@ -45,10 +45,10 @@ jobs:
       github.repository == 'LeStark/agents' &&
       github.ref == 'refs/heads/main' &&
       (github.event_name == 'workflow_dispatch' ||
-       (github.event_name == 'push' && contains(github.event.head_commit.message, 'Release Einstein 3.0.0')))
+       (github.event_name == 'push' && contains(github.event.head_commit.message, 'Release Einstein 3.0.1')))
     permissions:
       contents: write
-    concurrency: einstein-v3-0-0
+    concurrency: einstein-v3-0-1
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -64,11 +64,11 @@ jobs:
         run: |
           set -euo pipefail
           sha256sum -c SHA256SUMS
-          tag=einstein-v3.0.0
+          tag=einstein-v3.0.1
           if gh release view "$tag" >/dev/null 2>&1; then
             echo "Existing release left unchanged."
             exit 0
           fi
           gh release create "$tag" Instalar-Lestark-Einstein-V3.py SHA256SUMS \
-            --target "$GITHUB_SHA" --title "Lestark Einstein 3.0.0" \
-            --notes "First public Einstein release for Codex. Includes the coordinator, eight specialist profiles and fifteen skills. Tested with Python 3.12 using a fictional review. Download the .py file and verify SHA256SUMS. [Installation](https://github.com/LeStark/agents/blob/$tag/agents/einstein/README.md) · [Guía en español](https://github.com/LeStark/agents/blob/$tag/agents/einstein/docs/guia.md)."
+            --target "$GITHUB_SHA" --title "Lestark Einstein 3.0.1" \
+            --notes "Einstein for Codex. Existing V3 profiles are now distinguished from pending license notices and optional resources. Includes the coordinator, eight specialist profiles and fifteen skills. Tested with Python 3.12 using a fictional review. Download the .py file and verify SHA256SUMS. [Installation](https://github.com/LeStark/agents/blob/$tag/agents/einstein/README.md) · [Guía en español](https://github.com/LeStark/agents/blob/$tag/agents/einstein/docs/guia.md)."

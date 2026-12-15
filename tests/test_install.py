@@ -36,6 +36,13 @@ class InstallerTests(unittest.TestCase):
              contextlib.redirect_stdout(io.StringIO()) as output:
             self.assertEqual(self.m['run'](), expected, output.getvalue())
 
+    def test_macos_wheel_selection(self):
+        select = self.m['platform_requirements']
+        original = ['pymupdf==2.2', 'networkx==3.7']
+        self.assertEqual(select(original, 'darwin', 'x86_64'), ['pymupdf==1.28.2', 'networkx==3.7'])
+        self.assertEqual(select(original, 'darwin', 'arm64'), original)
+        self.assertEqual(select(original, 'linux', 'x86_64'), original)
+
     def test_deterministic_build(self):
         self.assertEqual(self.data, build())
 
@@ -55,6 +62,12 @@ class InstallerTests(unittest.TestCase):
         license_file.parent.rename(legacy)
         archive = self.skills / 'venue-templates' / 'assets' / 'elsarticle.zip'
         archive.unlink()
+        with patch('sys.argv', [str(self.file), '--comprobar']), \
+             patch.dict(self.m['main'].__globals__, ready=lambda: True), \
+             contextlib.redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(self.m['run'](), 2)
+            self.assertIn('Solo faltan archivos complementarios', output.getvalue())
+            self.assertFalse(archive.exists())
         self.offline()
         self.assertTrue((legacy / license_file.name).is_file())
         self.assertTrue(archive.is_file())
