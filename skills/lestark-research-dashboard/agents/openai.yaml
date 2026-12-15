@@ -1,0 +1,4 @@
+"interface":
+  "default_prompt": "Usa $lestark-research-dashboard para presentar la revisión adjunta."
+  "display_name": "Lestark Research Dashboard"
+  "short_description": "Exploración local de literatura y resultados"

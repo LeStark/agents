@@ -1,0 +1,149 @@
+{
+  "titulo": "Lectura en pantalla y papel",
+  "pregunta": "¿Qué desenlaces se evaluaron en estos ejemplos de lectura?",
+  "alcance": "Datos ficticios para verificar el funcionamiento del instalador. No representan hallazgos científicos.",
+  "simulado": true,
+  "fuentes": {
+    "P1": {
+      "autores": "Equipo de ejemplo",
+      "anio": "2022",
+      "titulo": "Ejemplo simulado P1",
+      "fuente": "NR",
+      "referencia": "Equipo de ejemplo (2022). Documento de prueba P1 [simulado].",
+      "url": "NR"
+    },
+    "P2": {
+      "autores": "Equipo de ejemplo",
+      "anio": "2023",
+      "titulo": "Ejemplo simulado P2",
+      "fuente": "NR",
+      "referencia": "Equipo de ejemplo (2023). Documento de prueba P2 [simulado].",
+      "url": "NR"
+    },
+    "P3": {
+      "autores": "Equipo de ejemplo",
+      "anio": "2024",
+      "titulo": "Ejemplo simulado P3",
+      "fuente": "NR",
+      "referencia": "Equipo de ejemplo (2024). Documento de prueba P3 [simulado].",
+      "url": "NR"
+    },
+    "P4": {
+      "autores": "Equipo de ejemplo",
+      "anio": "2025",
+      "titulo": "Ejemplo simulado P4",
+      "fuente": "NR",
+      "referencia": "Equipo de ejemplo (2025). Documento de prueba P4 [simulado].",
+      "url": "NR"
+    }
+  },
+  "secciones": [
+    {
+      "titulo": "Qué muestra el ejemplo",
+      "texto": "La comprensión se registra en ambos formatos. La medición de tiempo aparece solo en pantalla. La comparación de cobertura no permite concluir qué formato favorece el aprendizaje.",
+      "ids": [
+        "R1",
+        "R2",
+        "R3",
+        "R4"
+      ]
+    },
+    {
+      "titulo": "Cómo se contaron los estudios",
+      "texto": "Se generaron cuatro registros ficticios sin consultar bases bibliográficas. P1 y P2 describen el mismo estudio y cuentan una sola vez en el mapa. Las mediciones no se combinaron.",
+      "ids": [
+        "R1",
+        "R2"
+      ]
+    },
+    {
+      "titulo": "Qué queda por evaluar",
+      "texto": "Una comparación de tiempos entre formatos requeriría mediciones en papel y tareas equivalentes. Los tiempos simulados solo sirven para comprobar los filtros.",
+      "ids": [
+        "R4"
+      ]
+    }
+  ],
+  "resultados": [
+    {
+      "id": "R1",
+      "estudio": "E1",
+      "publicacion": "P1",
+      "tema": "Pantalla",
+      "desenlace": "Comprensión",
+      "contexto": "Grupo simulado A.",
+      "resultado": "7 de 10 respuestas correctas.",
+      "limitacion": "No se informa dispersión.",
+      "calidad": "Incierta",
+      "localizador": "Tabla simulada 1"
+    },
+    {
+      "id": "R2",
+      "estudio": "E1",
+      "publicacion": "P2",
+      "tema": "Pantalla",
+      "desenlace": "Comprensión",
+      "contexto": "Grupo simulado A.",
+      "resultado": "Mismo resultado publicado de nuevo.",
+      "limitacion": "Fuente secundaria del mismo grupo.",
+      "calidad": "Incierta",
+      "localizador": "Tabla simulada 2"
+    },
+    {
+      "id": "R3",
+      "estudio": "E2",
+      "publicacion": "P3",
+      "tema": "Papel",
+      "desenlace": "Comprensión",
+      "contexto": "Grupo simulado B.",
+      "resultado": "8 de 10 respuestas correctas.",
+      "limitacion": "Se utilizó otro cuestionario.",
+      "calidad": "Limitada",
+      "localizador": "Tabla simulada 3"
+    },
+    {
+      "id": "R4",
+      "estudio": "E3",
+      "publicacion": "P4",
+      "tema": "Pantalla",
+      "desenlace": "Tiempo",
+      "contexto": "Grupo simulado C.",
+      "resultado": "Mediana de cuatro minutos.",
+      "limitacion": "No se midió la comprensión.",
+      "calidad": "Limitada",
+      "localizador": "Tabla simulada 4"
+    }
+  ],
+  "busqueda": [
+    {
+      "origen": "Simulación local",
+      "consulta": "Sin búsqueda externa",
+      "registros": "4"
+    }
+  ],
+  "cribado": [
+    {
+      "id": "P1",
+      "estado": "Incluido en la demostración"
+    },
+    {
+      "id": "P2",
+      "estado": "Incluido en la demostración"
+    },
+    {
+      "id": "P3",
+      "estado": "Incluido en la demostración"
+    },
+    {
+      "id": "P4",
+      "estado": "Incluido en la demostración"
+    }
+  ],
+  "relaciones": [
+    {
+      "origen": "P2",
+      "destino": "P1",
+      "tipo": "Segunda publicación del mismo estudio E1"
+    }
+  ]
+}
