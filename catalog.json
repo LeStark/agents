@@ -1,4 +1,45 @@
 {
   "schema_version": 1,
-  "agents": []
+  "agents": [
+    {
+      "id": "einstein",
+      "name": "Lestark Einstein",
+      "version": "3.0.0",
+      "summary": "Traceable literature reviews, scientific writing and local evidence reports.",
+      "runtime": "codex",
+      "coordinator": "lestark-einstein",
+      "profiles": [
+        "einstein-busqueda",
+        "einstein-verificacion",
+        "einstein-relaciones",
+        "einstein-metodologia",
+        "einstein-critica",
+        "einstein-redaccion",
+        "einstein-visualizacion",
+        "einstein-edicion"
+      ],
+      "skills": [
+        "literature-review",
+        "citation-management",
+        "scientific-critical-thinking",
+        "networkx",
+        "statistical-analysis",
+        "hypothesis-generation",
+        "peer-review",
+        "database-lookup",
+        "scientific-writing",
+        "scientific-visualization",
+        "scientific-slides",
+        "venue-templates",
+        "lestark-evidence-mapping",
+        "lestark-research-dashboard",
+        "lestark-scientific-report"
+      ],
+      "external_services": [
+        "Public literature indexes when requested",
+        "Optional external image tools require explicit authorization and separate credentials"
+      ],
+      "manifest": "agents/einstein/agent.json"
+    }
+  ]
 }

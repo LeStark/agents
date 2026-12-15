@@ -1,0 +1,4 @@
+"interface":
+  "default_prompt": "Usa $lestark-evidence-mapping para presentar la revisión adjunta."
+  "display_name": "Lestark Evidence Mapping"
+  "short_description": "Mapas y brechas de evidencia por estudio"

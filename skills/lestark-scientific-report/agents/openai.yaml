@@ -1,0 +1,4 @@
+"interface":
+  "default_prompt": "Usa $lestark-scientific-report para presentar la revisión adjunta."
+  "display_name": "Lestark Scientific Report"
+  "short_description": "Informes científicos y anexos reproducibles"

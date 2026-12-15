@@ -1,0 +1,7 @@
+# Einstein releases
+
+## 3.0.0
+
+First repository distribution of the portable V3. The installed coordinator, eight specialists and fifteen skill directories retain the original 330 file contents. The distribution adds the complete upstream Elsarticle archive for attribution and reuse. The three LeStark skills share a renderer and example in source. Packaging materializes independent copies for Codex.
+
+The original V3 package is identified by SHA-256 in [sources.lock.json](../sources.lock.json). A release is considered published only when the matching GitHub Release and its assets exist.
