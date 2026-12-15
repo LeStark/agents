@@ -36,6 +36,13 @@ class InstallerTests(unittest.TestCase):
              contextlib.redirect_stdout(io.StringIO()) as output:
             self.assertEqual(self.m['run'](), expected, output.getvalue())
 
+    def test_macos_wheel_selection(self):
+        select = self.m['platform_requirements']
+        original = ['pymupdf==2.2', 'networkx==3.7']
+        self.assertEqual(select(original, 'darwin', 'x86_64'), ['pymupdf==1.28.2', 'networkx==3.7'])
+        self.assertEqual(select(original, 'darwin', 'arm64'), original)
+        self.assertEqual(select(original, 'linux', 'x86_64'), original)
+
     def test_deterministic_build(self):
         self.assertEqual(self.data, build())
 

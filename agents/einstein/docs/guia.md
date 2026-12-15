@@ -19,7 +19,7 @@ python .\Instalar-Lestark-Einstein-V3.py --comprobar
 python .\Instalar-Lestark-Einstein-V3.py --demo EinsteinDemo
 ```
 
-En macOS y Linux usa `shasum -a 256` o `sha256sum` y ejecuta `python3 Instalar-Lestark-Einstein-V3.py` con las mismas opciones. Abre el archivo explorador.html de la carpeta EinsteinDemo. Elige una carpeta nueva o vacía.
+En Mac Intel, el instalador selecciona PyMuPDF 1.28.2 para disponer de un paquete compatible. En macOS y Linux usa `shasum -a 256` o `sha256sum` y ejecuta `python3 Instalar-Lestark-Einstein-V3.py` con las mismas opciones. Abre el archivo explorador.html de la carpeta EinsteinDemo. Elige una carpeta nueva o vacía.
 
 Los perfiles quedan en `~/.codex/agents` o en la ruta configurada mediante CODEX_HOME. Las skills nuevas van a `~/.agents/skills`. La actualización respeta los archivos personalizados y crea una copia del coordinador anterior cuando reconoce su versión. Si encuentra diferencias locales, revisa los archivos indicados antes de repetir el proceso.
 

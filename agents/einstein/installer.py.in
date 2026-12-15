@@ -40,6 +40,18 @@ SKILLS_HOME = Path.home()/".agents"/"skills"
 ENV = HOME/"lestark-einstein"/("python-%s.%s" % sys.version_info[:2])
 PY = ENV/("Scripts/python.exe" if os.name == "nt" else "bin/python")
 DEPS = __DEPS__
+
+
+def platform_requirements(packages, system, machine):
+    # PyMuPDF 2.2 supports arm64 macOS but provides no Intel macOS wheel.
+    if system == 'darwin' and machine == 'x86_64':
+        return ['pymupdf==1.28.2' if p == 'pymupdf==2.2' else p for p in packages]
+    return list(packages)
+
+
+if sys.platform == 'darwin':
+    import platform
+    DEPS = platform_requirements(DEPS, sys.platform, platform.machine())
 TEST = """
 import sys
 from importlib.util import find_spec
