@@ -1,4 +1,4 @@
-# Lestark Einstein · 3.0.0
+# Lestark Einstein · 3.0.1
 
 [Guía en español](docs/guia.md) · [Manifest](agent.json) · [Source inventory](sources.lock.json)
 
@@ -6,7 +6,7 @@ Einstein coordinates a review from scope to evidence extraction, critical apprai
 
 ## Install
 
-Download [Instalar-Lestark-Einstein-V3.py](https://github.com/LeStark/agents/releases/download/einstein-v3.0.0/Instalar-Lestark-Einstein-V3.py) and [SHA256SUMS](https://github.com/LeStark/agents/releases/download/einstein-v3.0.0/SHA256SUMS). Use a normal user account, [Codex](https://developers.openai.com/codex/cli/) and 64-bit Python 3.12 with venv. Run from the download directory. Use `python3` if required on your system.
+Download [Instalar-Lestark-Einstein-V3.py](https://github.com/LeStark/agents/releases/download/einstein-v3.0.1/Instalar-Lestark-Einstein-V3.py) and [SHA256SUMS](https://github.com/LeStark/agents/releases/download/einstein-v3.0.1/SHA256SUMS). Use a normal user account, [Codex](https://developers.openai.com/codex/cli/) and 64-bit Python 3.12 with venv. Run from the download directory. Use `python3` if required on your system.
 
 ```sh
 python Instalar-Lestark-Einstein-V3.py

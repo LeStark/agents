@@ -1,10 +1,10 @@
-# Einstein 3.0.0 para Codex
+# Einstein 3.0.1 para Codex
 
 [Catálogo](../../../README.es.md) · [Perfiles](../codex/) · [Ejemplo ficticio](../../../src/evidence/example.json)
 
 ## Instalación en Windows
 
-Descarga [el instalador](https://github.com/LeStark/agents/releases/download/einstein-v3.0.0/Instalar-Lestark-Einstein-V3.py) y [su suma SHA-256](https://github.com/LeStark/agents/releases/download/einstein-v3.0.0/SHA256SUMS). Utiliza Python 3.12 de 64 bits con venv y una cuenta de usuario normal. Abre PowerShell en la carpeta donde guardaste ambos archivos.
+Descarga [el instalador](https://github.com/LeStark/agents/releases/download/einstein-v3.0.1/Instalar-Lestark-Einstein-V3.py) y [su suma SHA-256](https://github.com/LeStark/agents/releases/download/einstein-v3.0.1/SHA256SUMS). Utiliza Python 3.12 de 64 bits con venv y una cuenta de usuario normal. Abre PowerShell en la carpeta donde guardaste ambos archivos.
 
 ```powershell
 Get-FileHash .\Instalar-Lestark-Einstein-V3.py -Algorithm SHA256
@@ -44,3 +44,7 @@ El coordinador decide cuándo convocar especialistas, con un máximo solicitado 
 ## Alcance
 
 La instalación está dirigida a Codex. Las consultas a índices bibliográficos pueden requerir red y credenciales. Las herramientas externas de imágenes requieren autorización separada. La generación local de informes parte de datos estructurados y no ejecuta una búsqueda por sí sola.
+
+## Si ya tienes Einstein V3
+
+Si el diagnóstico indica que solo faltan recursos complementarios, ejecuta una vez el instalador con la opción --sin-internet. Se añadirán los avisos y el paquete de plantillas que falten. Vuelve a ejecutar --comprobar para confirmar el resultado.

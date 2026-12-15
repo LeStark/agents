@@ -1,7 +1,7 @@
 {
   "id": "einstein",
   "name": "Lestark Einstein",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "summary": "Traceable literature reviews, scientific writing and local evidence reports.",
   "runtime": "codex",
   "coordinator": "lestark-einstein",

@@ -18,7 +18,7 @@ The first four steps work offline using the standard library. The last step chec
 - The packaging allowlist is the inventory. BZIP2, fixed timestamps, sorted paths and LF line endings make the installer independent of checkout paths. The separate CTAN archive remains byte-identical. Output goes to `dist/`.
 - Direct dependencies are pinned. Transitive packages are resolved on installation and written to the virtual environment's `versiones.txt`. Installer reproducibility does not imply a network-independent Python environment.
 - For a new version, revise the manifest, release name, installer compatibility, workflow gates and both guides in one reviewed change. Rebuild twice, review the installer diff, then update the expected checksum. Never move an existing release tag.
-- Pushes to main whose commit message contains `Release Einstein 3.0.0` trigger publication after the platform matrix passes. A maintainer can retry via **Agent checks → Run workflow** on main. The write job only receives the verified Linux artifacts. It never checks out PR code and does not replace a published release.
+- Pushes to main whose commit message contains `Release Einstein 3.0.1` trigger publication after the platform matrix passes. A maintainer can retry via **Agent checks → Run workflow** on main. The write job only receives the verified Linux artifacts. It never checks out PR code and does not replace a published release.
 
 ## Scope of the checks
 

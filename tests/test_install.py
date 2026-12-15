@@ -55,6 +55,12 @@ class InstallerTests(unittest.TestCase):
         license_file.parent.rename(legacy)
         archive = self.skills / 'venue-templates' / 'assets' / 'elsarticle.zip'
         archive.unlink()
+        with patch('sys.argv', [str(self.file), '--comprobar']), \
+             patch.dict(self.m['main'].__globals__, ready=lambda: True), \
+             contextlib.redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(self.m['run'](), 2)
+            self.assertIn('Solo faltan archivos complementarios', output.getvalue())
+            self.assertFalse(archive.exists())
         self.offline()
         self.assertTrue((legacy / license_file.name).is_file())
         self.assertTrue(archive.is_file())
