@@ -1,0 +1,11 @@
+{
+  "id": "example",
+  "name": "Example agent",
+  "version": "0.1.0",
+  "summary": "Describe the task and intended user.",
+  "runtime": "codex",
+  "coordinator": "lestark-example",
+  "profiles": [],
+  "skills": [],
+  "external_services": []
+}
