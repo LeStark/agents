@@ -2,6 +2,29 @@
 
 [Catálogo](../../../README.es.md) · [Perfiles](../codex/) · [Ejemplo ficticio](../../../src/evidence/example.json)
 
+## Instalación en Windows
+
+Descarga [el instalador](https://github.com/LeStark/agents/releases/download/einstein-v3.0.0/Instalar-Lestark-Einstein-V3.py) y [su suma SHA-256](https://github.com/LeStark/agents/releases/download/einstein-v3.0.0/SHA256SUMS). Utiliza Python 3.12 de 64 bits con venv y una cuenta de usuario normal. Abre PowerShell en la carpeta donde guardaste ambos archivos.
+
+```powershell
+Get-FileHash .\Instalar-Lestark-Einstein-V3.py -Algorithm SHA256
+Get-Content .\SHA256SUMS
+```
+
+Compara ambas huellas. Si coinciden, ejecuta lo siguiente.
+
+```powershell
+python .\Instalar-Lestark-Einstein-V3.py
+python .\Instalar-Lestark-Einstein-V3.py --comprobar
+python .\Instalar-Lestark-Einstein-V3.py --demo EinsteinDemo
+```
+
+En macOS y Linux usa `shasum -a 256` o `sha256sum` y ejecuta `python3 Instalar-Lestark-Einstein-V3.py` con las mismas opciones. Abre el archivo explorador.html de la carpeta EinsteinDemo. Elige una carpeta nueva o vacía.
+
+Los perfiles quedan en `~/.codex/agents` o en la ruta configurada mediante CODEX_HOME. Las skills nuevas van a `~/.agents/skills`. La actualización respeta los archivos personalizados y crea una copia del coordinador anterior cuando reconoce su versión. Si encuentra diferencias locales, revisa los archivos indicados antes de repetir el proceso.
+
+La instalación completa descarga las bibliotecas científicas. Si falla la descarga, vuelve a ejecutar el instalador. Usa `--sin-internet` para instalar solo archivos. La demostración necesita el entorno completo. Codex se instala por separado. Para iniciar desde la terminal, usa `--iniciar` con Codex CLI. Evita incluir material confidencial en esa pregunta porque se pasa como argumento del proceso.
+
 ## Primera investigación
 
 Abre una conversación nueva en Codex. Indica el objetivo, periodo, criterios de inclusión y entregables.

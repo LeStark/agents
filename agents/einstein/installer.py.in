@@ -1,0 +1,399 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Lestark Einstein 3.0.0 para Codex · https://github.com/LeStark/agents
+Instalador generado desde fuentes. El contenido se verifica antes de instalar.
+Uso en Windows, macOS o Linux con Python 3.12 o 3.13 recomendado.
+  python Instalar-Lestark-Einstein-V3.py                 Instalar o comprobar de nuevo
+  python Instalar-Lestark-Einstein-V3.py --sin-internet Solo agente y 15 skills y ocho perfiles
+  python Instalar-Lestark-Einstein-V3.py --comprobar    Diagnóstico sin cambios
+  python Instalar-Lestark-Einstein-V3.py --demo Carpeta  Probar con datos ficticios
+  python Instalar-Lestark-Einstein-V3.py --iniciar      Nueva investigación en Codex CLI
+
+Las instrucciones, referencias y scripts se incluyen en el archivo. El modo normal
+usa pip en un entorno aislado del usuario para descargar dependencias de PyPI.
+No incluye Codex, cuentas, claves de API, servicios de pago ni herramientas externas
+opcionales como Pandoc, XeLaTeX, Google Scholar, PyMC, ArviZ o servicios de imágenes. El entorno de Python puede requerir el paquete venv en Linux.
+Origen de las skills: K-Dense-AI/scientific-agent-skills, revisión
+157fc7be3a4b6784821be0b58fa19d69b26990e0. Avisos de licencia en cada carpeta.
+"""
+import argparse
+import base64
+import hashlib
+import io
+import os
+from pathlib import Path, PurePosixPath
+import shutil
+import subprocess
+import sys
+import tempfile
+import zipfile
+
+SKILLS = __SKILLS__
+PROFILES = __PROFILES__
+KNOWN = {"ca5d7d5e1349c3e2e327aab47da27b25de91068fd1940a426aa5925c688f5407":"v1",
+         "a1b93c1c204209388547e57ca5f52b650e9aaa5d66b855274b46c6189cc5b2f0":"v2"}
+KNOWN["54952875c2831476bd5a15463904af27700379e12c99368d4a966f0eea14ceba"]="v2-portable"
+DIGEST = "__DIGEST__"
+HOME = Path(os.environ.get("CODEX_HOME") or Path.home()/".codex").expanduser().absolute()
+AGENT = HOME/"agents"/"lestark-einstein.toml"
+SKILLS_HOME = Path.home()/".agents"/"skills"
+ENV = HOME/"lestark-einstein"/("python-%s.%s" % sys.version_info[:2])
+PY = ENV/("Scripts/python.exe" if os.name == "nt" else "bin/python")
+DEPS = __DEPS__
+TEST = """
+import sys
+from importlib.util import find_spec
+from importlib.metadata import version
+
+for item in sys.argv[1:]:
+    name, expected = item.split("==")
+    if version(name) != expected:
+        raise SystemExit("Missing required version: " + item)
+for mod in "requests numpy pandas matplotlib seaborn scipy statsmodels networkx pingouin docx pptx reportlab openpyxl pypdf pymupdf PIL plotly".split():
+    if find_spec(mod) is None:
+        raise SystemExit("Missing library: " + mod)
+import networkx as nx
+if nx.shortest_path(nx.path_graph(3), 0, 2) != [0, 1, 2]:
+    raise SystemExit("Graph check failed")
+"""
+
+
+def sha(x):
+    return hashlib.sha256(x).hexdigest()
+
+def bundle():
+    import tomllib
+    raw = base64.b64decode(b"".join(PAYLOAD.split()), validate=True)
+    if sha(raw) != DIGEST:
+        raise ValueError("Archivo incompleto o alterado. Descarga nuevamente el instalador.")
+    team={}
+    groups = {key:{} for key in SKILLS}
+    with zipfile.ZipFile(io.BytesIO(raw)) as z:
+        agent = z.read("agent.toml")
+        role = tomllib.loads(agent.decode())
+        if role["name"] != "Lestark Einstein" or not all(k in role["developer_instructions"] for k in SKILLS):
+            raise ValueError("Agente incompleto.")
+        for name in z.namelist():
+            if name == "agent.toml":
+                continue
+            if name.startswith("team/"):
+                slug=PurePosixPath(name).stem
+                if slug not in PROFILES or name!="team/"+slug+".toml":
+                    raise ValueError("Nombre de perfil desconocido.")
+                toml=z.read(name)
+                profile=tomllib.loads(toml.decode())
+                if profile["name"]!=slug or not profile["developer_instructions"] or slug not in role["developer_instructions"]:
+                    raise ValueError("Perfil o enlace incorrecto: "+slug)
+                team[slug]=toml
+                continue
+            parts = PurePosixPath(name).parts
+            if (len(parts)<2 or parts[0] not in SKILLS or ".." in parts
+                    or "\\" in name or ":" in name or name.startswith("/")):
+                raise ValueError("Ruta de paquete no válida.")
+            groups[parts[0]][Path(*parts[1:])] = z.read(name)
+    for k, files in groups.items():
+        if "name: "+k not in files[Path("SKILL.md")].decode().splitlines():
+            raise ValueError("Skill incompleta: "+k)
+    if set(team)!=set(PROFILES) or len(groups)!=15 or len(team)!=8:
+        raise ValueError("Paquete incompleto.")
+    return agent,groups,team
+
+def same_files(folder,files):
+    for rel,content in files.items():
+        path = folder/rel
+        if not path.is_file() or path.read_bytes() != content:
+            return False
+    return True
+
+def plan(agent,groups,team):
+    pending, conflicts, additions = [], [], []
+    old = None
+    if AGENT.is_symlink() or (AGENT.exists() and not AGENT.is_file()):
+        conflicts.append(str(AGENT))
+    elif AGENT.is_file():
+        old = AGENT.read_bytes()
+        if old == agent:
+            print("  OK  Lestark Einstein V3")
+        elif sha(old) in KNOWN:
+            print("  Actualización disponible para Einstein "+KNOWN[sha(old)])
+        else:
+            conflicts.append(str(AGENT))
+    else:
+        print("  Agente pendiente de instalación")
+    new_profiles=[]
+    for k,content in team.items():
+        path=AGENT.parent/(k+".toml")
+        if path.is_symlink() or (path.exists() and (not path.is_file() or path.read_bytes()!=content)):
+            conflicts.append(str(path))
+        elif not path.exists():
+            new_profiles.append((path,content))
+    print("  Perfiles detectados:",len(team)-len(new_profiles),"/ 8")
+    for other in AGENT.parent.glob("*.toml"):
+        if other == AGENT:
+            continue
+        import tomllib
+        try:
+            info = tomllib.loads(other.read_text(encoding="utf-8-sig"))
+        except (ValueError, OSError):
+            continue
+        if str(info.get("name","")).casefold()=="lestark einstein" or any(str(info.get("name","")).casefold()==k and other != AGENT.parent/(k+".toml") for k in team):
+            conflicts.append(str(other))
+    for k,files in groups.items():
+        path = SKILLS_HOME/k
+        legacy = HOME/"skills"/k
+        choices = [p for p in (path,legacy) if p.exists() or p.is_symlink()]
+        if not choices:
+            pending.append((path,files))
+            print("  Pendiente  "+k)
+        else:
+            for dest in choices:
+                if dest.is_symlink() or not dest.is_dir():
+                    conflicts.append(str(dest))
+                    continue
+                for rel, body in files.items():
+                    target = dest / rel
+                    if any(p.is_symlink() for p in (target, *target.parents) if p.is_relative_to(dest)):
+                        conflicts.append(str(target))
+                    elif target.is_file() and target.read_bytes() == body:
+                        continue
+                    elif not target.exists() and (rel.name.startswith('LICENSE-') or
+                            (k == 'venue-templates' and rel.as_posix() == 'assets/elsarticle.zip')):
+                        additions.append((target, body))
+                    else:
+                        conflicts.append(str(target))
+            print("  Revisada  "+k)
+    if additions:
+        print("  Avisos y recursos complementarios pendientes:", len(additions))
+    if conflicts:
+        raise ValueError("Hay versiones diferentes. Se conservaron los originales. "
+                         "Revisa estos destinos antes de continuar:\n  "+"\n  ".join(conflicts))
+    return old,pending,new_profiles + additions
+
+def install(agent,old,pending,new_profiles):
+    written=[]
+    # Preparar todas las carpetas en el mismo volumen de destino y publicar el agente al final.
+    staged,created=[],[]
+    updated = False
+    backup = None
+    if old is not None and old!=agent:
+        backup = AGENT.with_suffix(".toml."+KNOWN[sha(old)]+".bak")
+        if backup.is_symlink() or (backup.exists() and backup.read_bytes()!=old):
+            raise ValueError("Ya existe una copia distinta en "+str(backup))
+    AGENT.parent.mkdir(parents=True,exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=AGENT.parent,prefix=".einstein-") as tmp:
+        temp_agent = Path(tmp)/"agent.toml"
+        temp_agent.write_bytes(agent)
+        try:
+            for dest,files in pending:
+                dest.parent.mkdir(parents=True,exist_ok=True)
+                stage = Path(tempfile.mkdtemp(dir=dest.parent,prefix=".einstein-"))
+                staged.append((stage,dest,files))
+                for rel,body in files.items():
+                    target=stage/rel
+                    target.parent.mkdir(parents=True,exist_ok=True)
+                    target.write_bytes(body)
+                if not same_files(stage,files):
+                    raise OSError("Error preparando "+dest.name)
+            if backup and not backup.exists():
+                with backup.open("xb") as stream:
+                    stream.write(old)
+            if backup:
+                print("  Respaldo del agente anterior en",backup)
+            for stage,dest,files in staged:
+                if dest.exists() or dest.is_symlink():
+                    raise FileExistsError(str(dest))
+                stage.rename(dest)
+                created.append((dest,files))
+                if not same_files(dest,files):
+                    raise OSError("Falló la verificación de "+dest.name)
+            for path,content in new_profiles:
+                path.parent.mkdir(parents=True,exist_ok=True)
+                with path.open("xb") as stream:
+                    written.append(path)
+                    stream.write(content)
+                if path.read_bytes()!=content:
+                    raise OSError("Error verificando "+path.name)
+            if old!=agent:
+                if old is None:
+                    with AGENT.open("xb") as out:
+                        updated = True
+                        out.write(agent)
+                else:
+                    if AGENT.is_symlink() or AGENT.read_bytes()!=old:
+                        raise OSError("El agente cambió durante la instalación.")
+                    os.replace(temp_agent,AGENT)
+                    updated=True
+            if AGENT.read_bytes()!=agent:
+                raise OSError("No fue posible verificar el agente.")
+        except BaseException:
+            for path in written:
+                path.unlink(missing_ok=True)
+            if updated:
+                if old is None:
+                    AGENT.unlink(missing_ok=True)
+                else:
+                    temp_agent.write_bytes(old)
+                    os.replace(temp_agent,AGENT)
+            for dest,files in reversed(created):
+                for rel in files:
+                    path=dest/rel
+                    if path.is_file() and path.read_bytes()==files[rel]:
+                        path.unlink()
+                for path in sorted((x for x in dest.rglob("*") if x.is_dir()),reverse=True):
+                    if not any(path.iterdir()):
+                        path.rmdir()
+                if not any(dest.iterdir()):
+                    dest.rmdir()
+            raise
+        finally:
+            for stage,_,_ in staged:
+                if stage.exists():
+                    shutil.rmtree(stage)
+
+def ready():
+    if ENV.is_symlink() or not PY.is_file() or not (ENV/"pyvenv.cfg").is_file():
+        return False
+    try:
+        return subprocess.run([str(PY),"-I","-B","-c",TEST,*DEPS],capture_output=True,timeout=200).returncode==0
+    except (OSError,subprocess.TimeoutExpired):
+        return False
+
+def dependencies():
+    if ready():
+        return True
+    if sys.version_info[:2]<(3,12) or sys.version_info[:3]==(3,14,1):
+        print("  Para el entorno científico usa Python 3.12 o 3.13.")
+        return False
+    if ENV.is_symlink() or (ENV.exists() and not (ENV/"pyvenv.cfg").is_file() and any(ENV.iterdir())):
+        print("  Se conservó una carpeta ajena al instalador en",ENV)
+        return False
+    try:
+        if not PY.is_file() or not (ENV/"pyvenv.cfg").is_file():
+            print("  Preparando el entorno de Python en",ENV,flush=True)
+            subprocess.run([sys.executable,"-I","-m","venv",str(ENV)],check=True,timeout=180)
+        pip=[str(PY),"-I","-m","pip","--isolated","--disable-pip-version-check"]
+        print("  Descargando bibliotecas científicas de PyPI. Puede tardar varios minutos.",flush=True)
+        subprocess.run(pip+["install","--no-compile","--only-binary=:all:","--no-input","--timeout","45",
+                           "--retries","2","--progress-bar","off",*DEPS],check=True,timeout=1800)
+        subprocess.run(pip+["check"],check=True,timeout=200)
+        subprocess.run([str(PY),"-I","-B","-c",TEST,*DEPS],check=True,timeout=200)
+        versions=subprocess.check_output(pip+["freeze"],timeout=60)
+        (ENV/"versiones.txt").write_bytes(versions)
+        return True
+    except (OSError,subprocess.SubprocessError) as exc:
+        print("  No se completó la instalación del entorno científico.",exc)
+        return False
+
+def cli():
+    exe=shutil.which("codex.exe") if os.name=="nt" else shutil.which("codex")
+    if exe:
+        return [exe]
+    cmd=shutil.which("codex.cmd")
+    if os.name=="nt" and cmd:
+        js=Path(cmd).parent/"node_modules"/"@openai"/"codex"/"bin"/"codex.js"
+        node=shutil.which("node.exe")
+        if js.is_file() and node:
+            return [node,str(js)]
+    return []
+
+def main():
+    parser=argparse.ArgumentParser(description="Lestark Einstein V3 para Codex")
+    flags=parser.add_mutually_exclusive_group()
+    flags.add_argument("--sin-internet",action="store_true",help="Instala solo el agente y las 15 skills y ocho perfiles, sin pip")
+    flags.add_argument("--comprobar",action="store_true",help="Revisa archivos, módulos y disponibilidad de la CLI")
+    flags.add_argument("--iniciar",action="store_true",help="Abre una investigación con Einstein en el hilo principal de Codex CLI")
+    flags.add_argument("--demo",type=Path,metavar="CARPETA",help="Genera una revisión local simulada en una carpeta vacía")
+    args=parser.parse_args()
+    if sys.version_info<(3,11):
+        print("Se requiere Python 3.11 o superior. Recomendado: Python 3.12 o 3.13 de 64 bits.")
+        return 1
+    print("\nLestark Einstein V3  |  Investigación científica con Codex\n")
+    agent,groups,team=bundle()
+    old,pending,new_profiles=plan(agent,groups,team)
+    cmd=cli()
+    if args.demo:
+        print("Preparando la demostración local...",flush=True)
+        if old!=agent or pending or new_profiles:
+            raise ValueError("Primero instala la V3.")
+        if not ready():
+            raise ValueError("Falta el entorno científico. Ejecuta el instalador sin argumentos.")
+        folder=SKILLS_HOME/"lestark-scientific-report"
+        if not folder.is_dir():folder=HOME/"skills"/folder.name
+        return subprocess.call([str(PY),"-I","-B",str(folder/"scripts/crear.py"),str(folder/"assets/ejemplo.json"),str(args.demo),"--pptx"])
+    if args.iniciar:
+        import tomllib
+        if old!=agent or pending or new_profiles:
+            raise ValueError("Primero ejecuta el instalador sin argumentos.")
+        if not cmd:
+            raise ValueError("No se encontró Codex CLI. Consulta https://developers.openai.com/codex/cli/")
+        question=input("\nPregunta de investigación: ").strip()
+        if not question:
+            return 0
+        prompt=("Actúa como Lestark Einstein en el hilo principal. Delega en subagentes cuando aporten valor. "
+                "Conserva tú la coordinación.\n"+tomllib.loads(agent.decode())["developer_instructions"]
+                +"\n\nPregunta del usuario\n"+question)
+        return subprocess.call(cmd+["--",prompt])
+    if args.comprobar:
+        complete = old==agent and not pending and not new_profiles
+    else:
+        if old!=agent or pending or new_profiles:
+            print("\nInstalando archivos para el usuario actual...")
+            install(agent,old,pending,new_profiles)
+            actual,missing,profiles=plan(agent,groups,team)
+            if actual!=agent or missing or profiles:
+                raise OSError("Instalación incompleta. Revisa los archivos indicados.")
+        complete = True
+    print("\nAgente, 15 skills y 8 perfiles:", "verificados" if complete else "pendientes de instalación")
+    print("Agente:",AGENT)
+    print("Skills de usuario:",SKILLS_HOME)
+    if any((HOME/"skills"/n).is_dir() for n in SKILLS):
+        print("También se conservan skills existentes en", HOME/"skills")
+    if args.sin_internet:
+        print("Entorno científico omitido. Ejecuta el archivo sin argumentos para añadirlo.")
+        ok=True
+    else:
+        print("Comprobando el entorno de Python...",flush=True)
+        ok=ready() if args.comprobar else dependencies()
+        if ok:
+            print("Entorno científico verificado:",PY)
+        else:
+            print("Entorno científico pendiente. Usa Python 3.12 o 3.13 con internet y vuelve a ejecutar el instalador.")
+    print("Codex CLI:", "detectado" if cmd else "no detectado en PATH. Si usas la app, abre una conversación nueva.")
+    if not cmd:
+        print("Instalación opcional de la CLI: https://developers.openai.com/codex/cli/")
+    if complete:
+        print("Los perfiles de subagentes se activan según la tarea y los permisos de la sesión.")
+        print("\nEn una conversación nueva de Codex escribe:")
+        print("Usa Lestark Einstein para investigar [tema]. Delega en subagentes cuando sea útil.")
+        if cmd:
+            print("También puedes iniciar la investigación ejecutando este archivo con --iniciar.")
+    return 0 if complete and ok else 2
+
+def run():
+    try:
+        return main()
+    except KeyboardInterrupt:
+        print("\nOperación interrumpida. Puedes volver a ejecutar el instalador.")
+        return 130
+    except Exception as exc:
+        print("\nNo se completó la operación.",exc)
+        return 1
+
+# Archivo ZIP integrado, codificado en Base64. Su contenido se comprueba antes de escribir.
+PAYLOAD = b"""
+__PAYLOAD__
+"""
+if __name__=="__main__":
+    for stream in (sys.stdout,sys.stderr):
+        if hasattr(stream,"reconfigure"):
+            stream.reconfigure(errors="replace")
+    result=run()
+    if os.name=="nt" and len(sys.argv)==1 and sys.stdin and sys.stdin.isatty():
+        try:
+            import ctypes
+            ids=(ctypes.c_ulong*4)()
+            if ctypes.windll.kernel32.GetConsoleProcessList(ids,4)<=2:
+                input("\nPulsa Enter para cerrar.")
+        except (AttributeError, OSError, EOFError, KeyboardInterrupt):
+            pass
+    sys.exit(result)
