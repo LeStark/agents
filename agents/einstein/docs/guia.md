@@ -27,6 +27,8 @@ La instalación completa descarga las bibliotecas científicas. Si falla la desc
 
 ## Primera investigación
 
+En esta rama de desarrollo, para preparar un artículo puedes adjuntar una plantilla DOCX al encargo. En su ausencia se usa el formato integrado. Consulta la [guía de artículos](../../../skills/lestark-scientific-report/references/articulo.md). Requiere el instalador compilado de esta rama. La distribución 3.0.1 publicada no contiene esta función.
+
 Abre una conversación nueva en Codex. Indica el objetivo, periodo, criterios de inclusión y entregables.
 
 > Usa Lestark Einstein para comparar la comprensión lectora en papel y pantalla. Busca también resultados negativos. Delega en subagentes si es útil. Entrega la matriz y explica qué estudios no se pueden comparar.

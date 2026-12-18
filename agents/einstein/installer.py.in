@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Lestark Einstein 3.0.1 para Codex · https://github.com/LeStark/agents
+"""Lestark Einstein · Plantillas de artículo sobre la base 3.0.1 (candidato sin publicar)
 Instalador generado desde fuentes. El contenido se verifica antes de instalar.
 Uso en Windows, macOS o Linux con Python 3.12 o 3.13 recomendado.
   python Instalar-Lestark-Einstein-V3.py                 Instalar o comprobar de nuevo
@@ -33,6 +33,8 @@ PROFILES = __PROFILES__
 KNOWN = {"ca5d7d5e1349c3e2e327aab47da27b25de91068fd1940a426aa5925c688f5407":"v1",
          "a1b93c1c204209388547e57ca5f52b650e9aaa5d66b855274b46c6189cc5b2f0":"v2"}
 KNOWN["54952875c2831476bd5a15463904af27700379e12c99368d4a966f0eea14ceba"]="v2-portable"
+KNOWN["56a36cb65adb997b50e22082b3ad991b125b4b5134ac133065fe742d59e05399"]="v3-0-1"
+ARTICLE_FILES = {"scripts/articulo.py", "references/articulo.md"}
 DIGEST = "__DIGEST__"
 HOME = Path(os.environ.get("CODEX_HOME") or Path.home()/".codex").expanduser().absolute()
 AGENT = HOME/"agents"/"lestark-einstein.toml"
@@ -169,6 +171,7 @@ def plan(agent,groups,team):
                     elif target.is_file() and target.read_bytes() == body:
                         continue
                     elif not target.exists() and (rel.name.startswith('LICENSE-') or
+                            (k == 'lestark-scientific-report' and rel.as_posix() in ARTICLE_FILES) or
                             (k == 'venue-templates' and rel.as_posix() == 'assets/elsarticle.zip')):
                         additions.append((target, body))
                     else:

@@ -2,7 +2,7 @@
   "source_installer_sha256": "e90b95fd26453a5b3bc399f5c9c177ccbd54655063820a91810f6b84ea606852",
   "original_payload_sha256": "7a8d9d015df80e8b5ab7836bbf9b814ff818bc89223358e6f80f8fdc18e3daf1",
   "files": {
-    "agent.toml": "56a36cb65adb997b50e22082b3ad991b125b4b5134ac133065fe742d59e05399",
+    "agent.toml": "747b49ba9a480c0a16800d52011086120001a48b26eddb60209c5efe9ffe5af7",
     "citation-management/LICENSE-K-Dense.md": "b4aaf6015fc7df7a9db467bf370633c7ab06d05dfb1545e1d128441df6ab2774",
     "citation-management/SKILL.md": "b34820f347ef80be90319dd55335f3e4308ada25de78e8606695d345defe948c",
     "citation-management/assets/bibtex_template.bib": "08e21647fa68cad1aa1658264798c7d24775ba89bfbd2723ea6bfe4b562e2be1",
@@ -149,6 +149,8 @@
     "lestark-scientific-report/SKILL.md": "8753135d6602d14da65dd1d9f697d6412d27405024abfeff34361e373b39f4b8",
     "lestark-scientific-report/agents/openai.yaml": "0781d2fdf9d8dfd6dc13453e364e26cf932606ac4a0081f3bcfdbe62deac7808",
     "lestark-scientific-report/assets/ejemplo.json": "10b1061b5b99cf0f16878a17b8a6f1100bc55ab1a8afefb09620d599b82814dd",
+    "lestark-scientific-report/references/articulo.md": "722bc6278b8138b7c493108022a2924549bf085bf628a123a1722582541f96ab",
+    "lestark-scientific-report/scripts/articulo.py": "5cfe17310fb51069c4c78c9cf1566b578c358a49af2760c2c27d2bdff187a41d",
     "lestark-scientific-report/scripts/crear.py": "42a3ca6b5994a88b6dcf4503280c1fae006bcc664b8c68fceb4aa72f5a004101",
     "literature-review/LICENSE-K-Dense.md": "1a536baebadcc564e96f2028c977114b8bbda7b62d64ac62b16e7b87c588fd37",
     "literature-review/SKILL.md": "7266eff5970fd9f6aa303960a8965adeb0359b1ddd5ed1c1b6c2695a822bfe4c",
