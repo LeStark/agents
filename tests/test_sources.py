@@ -13,7 +13,9 @@ class EinsteinSourceTests(unittest.TestCase):
         cls.files = resolve()
 
     def test_inventory(self):
-        self.assertEqual(len(self.files), 331)
+        self.assertEqual(len(self.files), 333)
+        for name in ('scripts/articulo.py', 'references/articulo.md'):
+            self.assertIn('lestark-scientific-report/' + name, self.files)
         manifest = json.loads((AGENT / 'agent.json').read_bytes())
         instructions = tomllib.loads(self.files['agent.toml'].decode())['developer_instructions']
         self.assertEqual(len(manifest['skills']), 15)

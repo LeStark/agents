@@ -83,6 +83,28 @@ class InstallerTests(unittest.TestCase):
         self.assertEqual(existing.read_bytes(), b'# my changes')
         self.assertFalse(missing.exists())
 
+    def test_article_backfill_is_reversible_and_respects_local_edits(self):
+        self.offline()
+        report = self.skills / 'lestark-scientific-report'
+        script = report / 'scripts/articulo.py'
+        guide = report / 'references/articulo.md'
+        original = self.agent.read_bytes()
+        # Simulate the previous coordinator without duplicating the entire profile.
+        previous = original.replace(next(line for line in original.split(b'\\n')
+                                          if line.startswith(b'- Para un art')), b'')
+        previous = previous.replace(b'\\n\\n- Conserva el estilo', b'\\n- Conserva el estilo')
+        self.assertEqual(self.m['KNOWN'][self.m['sha'](previous)], 'v3-0-1')
+        self.agent.write_bytes(previous)
+        script.unlink()
+        guide.unlink()
+        self.offline()
+        self.assertEqual(self.agent.read_bytes(), original)
+        self.assertEqual(self.agent.with_suffix('.toml.v3-0-1.bak').read_bytes(), previous)
+        self.assertTrue(guide.is_file() and script.is_file())
+        script.write_bytes(b'# user version')
+        self.offline(1)
+        self.assertEqual(script.read_bytes(), b'# user version')
+
     def test_unknown_agent_is_protected(self):
         self.agent.parent.mkdir(parents=True)
         self.agent.write_bytes(b'# do not change')

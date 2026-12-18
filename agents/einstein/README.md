@@ -1,5 +1,7 @@
 # Lestark Einstein · 3.0.1
 
+Development preview: the [article renderer](../../skills/lestark-scientific-report/references/articulo.md) uses a per-request DOCX or the bundled manuscript style. Build from this branch to test it. The published 3.0.1 download predates this feature.
+
 [Guía en español](docs/guia.md) · [Manifest](agent.json) · [Source inventory](sources.lock.json)
 
 Einstein coordinates a review from scope to evidence extraction, critical appraisal and publication. It uses the user's language, defaulting to Spanish. Files under `codex/` are source profiles. Use the generated installer to materialize the complete skills and scripts.

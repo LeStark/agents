@@ -23,3 +23,6 @@ if __name__ == '__main__':
         py /= 'Scripts/python.exe' if os.name == 'nt' else 'bin/python'
         subprocess.run([str(py), str(ROOT / 'tools/check_demo.py'), str(base / 'demo')],
                        cwd=tmp, env=env, check=True)
+        article = base / '.agents/skills/lestark-scientific-report/scripts/articulo.py'
+        subprocess.run([str(py), str(ROOT / 'tests/test_article.py'), '-v'],
+                       cwd=tmp, env=dict(env, TEST_ARTICLE_SCRIPT=str(article)), check=True)
