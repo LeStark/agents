@@ -44,7 +44,7 @@ def resolve():
         elif skill in modes and resource == 'assets/ejemplo.json':
             data[name] = (ROOT / 'src/evidence/example.json').read_bytes()
         else:
-            folder = ROOT / ('skills' if skill in modes else 'vendor') / skill
+            folder = ROOT / ('skills' if skill.startswith('lestark-') else 'vendor') / skill
             path = folder / resource
             if not path.resolve().is_relative_to(folder.resolve()) or path.is_symlink():
                 raise ValueError(f'Unexpected resource: {name}')

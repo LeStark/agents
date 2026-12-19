@@ -1,25 +1,29 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Lestark Einstein · Plantillas de artículo sobre la base 3.0.1 (candidato sin publicar)
+"""Lestark Einstein V4 para Codex · https://github.com/LeStark/agents
 Instalador generado desde fuentes. El contenido se verifica antes de instalar.
 Uso en Windows, macOS o Linux con Python 3.12 o 3.13 recomendado.
-  python Instalar-Lestark-Einstein-V3.py                 Instalar o comprobar de nuevo
-  python Instalar-Lestark-Einstein-V3.py --sin-internet Solo agente y 15 skills y ocho perfiles
-  python Instalar-Lestark-Einstein-V3.py --comprobar    Diagnóstico sin cambios
-  python Instalar-Lestark-Einstein-V3.py --demo Carpeta  Probar con datos ficticios
-  python Instalar-Lestark-Einstein-V3.py --iniciar      Nueva investigación en Codex CLI
+  python Instalar-Lestark-Einstein-V4.py                 Instalar o comprobar de nuevo
+  python Instalar-Lestark-Einstein-V4.py --sin-internet Solo agente, skills y perfiles
+  python Instalar-Lestark-Einstein-V4.py --comprobar    Diagnóstico sin cambios
+  python Instalar-Lestark-Einstein-V4.py --revertir     Restaurar archivos anteriores
+  python Instalar-Lestark-Einstein-V4.py --buscar-actualizaciones  Consultar GitHub
+  python Instalar-Lestark-Einstein-V4.py --demo Carpeta  Probar con datos ficticios
+  python Instalar-Lestark-Einstein-V4.py --iniciar      Nueva investigación en Codex CLI
 
 Las instrucciones, referencias y scripts se incluyen en el archivo. El modo normal
 usa pip en un entorno aislado del usuario para descargar dependencias de PyPI.
 No incluye Codex, cuentas, claves de API, servicios de pago ni herramientas externas
 opcionales como Pandoc, XeLaTeX, Google Scholar, PyMC, ArviZ o servicios de imágenes. El entorno de Python puede requerir el paquete venv en Linux.
-Origen de las skills: K-Dense-AI/scientific-agent-skills, revisión
+Procedencia de los recursos de K-Dense: K-Dense-AI/scientific-agent-skills, revisión
 157fc7be3a4b6784821be0b58fa19d69b26990e0. Avisos de licencia en cada carpeta.
 """
 import argparse
 import base64
 import hashlib
 import io
+import json
+import re
 import os
 from pathlib import Path, PurePosixPath
 import shutil
@@ -28,15 +32,25 @@ import sys
 import tempfile
 import zipfile
 
+VERSION = __VERSION__
 SKILLS = __SKILLS__
 PROFILES = __PROFILES__
 KNOWN = {"ca5d7d5e1349c3e2e327aab47da27b25de91068fd1940a426aa5925c688f5407":"v1",
          "a1b93c1c204209388547e57ca5f52b650e9aaa5d66b855274b46c6189cc5b2f0":"v2"}
 KNOWN["54952875c2831476bd5a15463904af27700379e12c99368d4a966f0eea14ceba"]="v2-portable"
 KNOWN["56a36cb65adb997b50e22082b3ad991b125b4b5134ac133065fe742d59e05399"]="v3-0-1"
+KNOWN["747b49ba9a480c0a16800d52011086120001a48b26eddb60209c5efe9ffe5af7"]="v3-hu04"
+V3_FILES = {
+    "lestark-evidence-mapping/scripts/crear.py": "a5141d53e79e6bc6ac4bc0115302b3ceb87382114a2174a7651150db74ac1fb8",
+    "lestark-research-dashboard/scripts/crear.py": "76649947a43c6bc51eb31d9543410920b86e36aee1934f8105db4ce2450a2dd4",
+    "lestark-scientific-report/references/articulo.md": "722bc6278b8138b7c493108022a2924549bf085bf628a123a1722582541f96ab",
+    "lestark-scientific-report/scripts/articulo.py": "5cfe17310fb51069c4c78c9cf1566b578c358a49af2760c2c27d2bdff187a41d",
+    "lestark-scientific-report/scripts/crear.py": "42a3ca6b5994a88b6dcf4503280c1fae006bcc664b8c68fceb4aa72f5a004101"
+}
 ARTICLE_FILES = {"scripts/articulo.py", "references/articulo.md"}
 DIGEST = "__DIGEST__"
 HOME = Path(os.environ.get("CODEX_HOME") or Path.home()/".codex").expanduser().absolute()
+RECEIPT = HOME/"lestark-einstein"/("revertir-" + VERSION + ".json")
 AGENT = HOME/"agents"/"lestark-einstein.toml"
 SKILLS_HOME = Path.home()/".agents"/"skills"
 ENV = HOME/"lestark-einstein"/("python-%s.%s" % sys.version_info[:2])
@@ -108,162 +122,263 @@ def bundle():
     for k, files in groups.items():
         if "name: "+k not in files[Path("SKILL.md")].decode().splitlines():
             raise ValueError("Skill incompleta: "+k)
-    if set(team)!=set(PROFILES) or len(groups)!=15 or len(team)!=8:
+    if set(team)!=set(PROFILES) or len(groups)!=len(SKILLS) or len(team)!=len(PROFILES):
         raise ValueError("Paquete incompleto.")
     return agent,groups,team
 
-def same_files(folder,files):
-    for rel,content in files.items():
-        path = folder/rel
-        if not path.is_file() or path.read_bytes() != content:
-            return False
-    return True
+def linked(path):
+    """Do not traverse redirected destinations, including Windows junctions."""
+    if path.is_symlink():
+        return True
+    junction = getattr(path, "is_junction", None)
+    return bool(junction and junction())
 
-def plan(agent,groups,team):
-    pending, conflicts, additions = [], [], []
-    old = None
-    if AGENT.is_symlink() or (AGENT.exists() and not AGENT.is_file()):
-        conflicts.append(str(AGENT))
-    elif AGENT.is_file():
-        old = AGENT.read_bytes()
-        if old == agent:
-            print("  OK  Lestark Einstein V3")
-        elif sha(old) in KNOWN:
-            print("  Actualización disponible para Einstein "+KNOWN[sha(old)])
-        else:
-            conflicts.append(str(AGENT))
+
+def read_managed(path):
+    # Use lexical roots and inspect every component owned by the installer.
+    for root in (SKILLS_HOME, HOME):
+        if path.is_relative_to(root):
+            if any(linked(p) for p in (path, *path.parents) if p.is_relative_to(root)):
+                raise ValueError("Ruta redirigida. Se conserva sin cambios: " + str(path))
+            break
     else:
-        print("  Agente pendiente de instalación")
-    new_profiles=[]
-    for k,content in team.items():
-        path=AGENT.parent/(k+".toml")
-        if path.is_symlink() or (path.exists() and (not path.is_file() or path.read_bytes()!=content)):
+        raise ValueError("Destino fuera del perfil.")
+    if not path.exists():
+        return None
+    if not path.is_file():
+        raise ValueError("Se esperaba un archivo en " + str(path))
+    return path.read_bytes()
+
+
+def installed_version(agent):
+    current = read_managed(AGENT)
+    if current is None:
+        return "sin instalar"
+    if current == agent:
+        return VERSION
+    prior = KNOWN.get(sha(current))
+    return {"v3-0-1": "3.0.1", "v3-hu04": "3.0.1 + HU04"}.get(
+        prior, prior or "versión desconocida o personalizada")
+
+
+def check_updates():
+    """Opt-in metadata query, independent of pip and installation state."""
+    import urllib.request
+    endpoint = "https://api.github.com/repos/LeStark/agents/releases?per_page=100"
+    request = urllib.request.Request(endpoint, headers={
+        "Accept": "application/vnd.github+json", "User-Agent": "Lestark-Einstein/" + VERSION})
+    with urllib.request.urlopen(request, timeout=12) as response:
+        releases = json.load(response)
+    if not isinstance(releases, list):
+        raise ValueError("Respuesta de GitHub no válida.")
+    available = []
+    for entry in releases:
+        tag = re.fullmatch(r"einstein-v(\d+)\.(\d+)\.(\d+)", entry.get("tag_name", ""))
+        if tag and not entry.get("prerelease") and not entry.get("draft"):
+            available.append(tuple(map(int, tag.groups())))
+    if not available:
+        print("No se encontraron publicaciones estables de Einstein.")
+        return
+    newest = max(available)
+    tag = ".".join(map(str, newest))
+    print("Publicación estable más reciente:", tag)
+    if newest > tuple(map(int, VERSION.split("."))):
+        print("Hay una versión posterior a este instalador.")
+    print("https://github.com/LeStark/agents/releases/tag/einstein-v" + tag)
+
+
+def inventory(agent, groups, team):
+    """Only these exact package destinations are eligible for rollback."""
+    files = {"agent.toml": (AGENT, agent)}
+    for slug, content in team.items():
+        files["team/" + slug] = (AGENT.parent / (slug + ".toml"), content)
+    for skill, resources in groups.items():
+        for prefix, root in (("user/", SKILLS_HOME), ("legacy/", HOME / "skills")):
+            for rel, body in resources.items():
+                key = prefix + skill + "/" + rel.as_posix()
+                files[key] = (root / skill / rel, body)
+    return files
+
+
+def recognized(key, previous):
+    if previous is None:
+        return True
+    if key == "agent.toml":
+        return sha(previous) in KNOWN
+    return (key.startswith(("user/", "legacy/")) and
+            sha(previous) == V3_FILES.get(key.split("/", 1)[1]))
+
+
+def plan(agent, groups, team):
+    import tomllib
+    changes, conflicts = {}, []
+    files = inventory(agent, groups, team)
+
+    def include(key):
+        path, body = files[key]
+        previous = read_managed(path)
+        if previous == body:
+            return
+        if not recognized(key, previous):
             conflicts.append(str(path))
-        elif not path.exists():
-            new_profiles.append((path,content))
-    print("  Perfiles detectados:",len(team)-len(new_profiles),"/ 8")
+        else:
+            changes[key] = (path, previous, body)
+
+    include("agent.toml")
+    for slug in team:
+        include("team/" + slug)
     for other in AGENT.parent.glob("*.toml"):
-        if other == AGENT:
+        if other == AGENT or linked(other) or not other.is_file():
             continue
-        import tomllib
         try:
             info = tomllib.loads(other.read_text(encoding="utf-8-sig"))
         except (ValueError, OSError):
             continue
-        if str(info.get("name","")).casefold()=="lestark einstein" or any(str(info.get("name","")).casefold()==k and other != AGENT.parent/(k+".toml") for k in team):
+        slug = str(info.get("name", "")).casefold()
+        if slug == "lestark einstein" or (slug in team and other != AGENT.parent/(slug+".toml")):
             conflicts.append(str(other))
-    for k,files in groups.items():
-        path = SKILLS_HOME/k
-        legacy = HOME/"skills"/k
-        choices = [p for p in (path,legacy) if p.exists() or p.is_symlink()]
-        if not choices:
-            pending.append((path,files))
-            print("  Pendiente  "+k)
-        else:
-            for dest in choices:
-                if dest.is_symlink() or not dest.is_dir():
-                    conflicts.append(str(dest))
+    for skill, resources in groups.items():
+        roots = {"user/": SKILLS_HOME / skill, "legacy/": HOME / "skills" / skill}
+        destinations = [k for k, p in roots.items() if p.exists() or linked(p)]
+        for prefix in destinations or ["user/"]:
+            root = roots[prefix]
+            if linked(root) or (root.exists() and not root.is_dir()):
+                conflicts.append(str(root))
+                continue
+            for rel in resources:
+                key = prefix + skill + "/" + rel.as_posix()
+                if (destinations and not (root / rel).exists()
+                        and not rel.name.startswith("LICENSE-")
+                        and not (skill == "lestark-scientific-report" and rel.as_posix() in ARTICLE_FILES)
+                        and not (skill == "venue-templates" and rel.as_posix() == "assets/elsarticle.zip")):
+                    conflicts.append(str(root / rel))
                     continue
-                for rel, body in files.items():
-                    target = dest / rel
-                    if any(p.is_symlink() for p in (target, *target.parents) if p.is_relative_to(dest)):
-                        conflicts.append(str(target))
-                    elif target.is_file() and target.read_bytes() == body:
-                        continue
-                    elif not target.exists() and (rel.name.startswith('LICENSE-') or
-                            (k == 'lestark-scientific-report' and rel.as_posix() in ARTICLE_FILES) or
-                            (k == 'venue-templates' and rel.as_posix() == 'assets/elsarticle.zip')):
-                        additions.append((target, body))
-                    else:
-                        conflicts.append(str(target))
-            print("  Revisada  "+k)
-    if additions:
-        print("  Avisos y recursos complementarios pendientes:", len(additions))
+                include(key)
     if conflicts:
-        raise ValueError("Hay versiones diferentes. Se conservaron los originales. "
-                         "Revisa estos destinos antes de continuar:\n  "+"\n  ".join(conflicts))
-    return old,pending,new_profiles + additions
+        raise ValueError("Versiones personalizadas o incompatibles. Se conservaron los originales."
+                         "\n  " + "\n  ".join(conflicts))
+    return changes
 
-def install(agent,old,pending,new_profiles):
-    written=[]
-    # Preparar todas las carpetas en el mismo volumen de destino y publicar el agente al final.
-    staged,created=[],[]
-    updated = False
-    backup = None
-    if old is not None and old!=agent:
-        backup = AGENT.with_suffix(".toml."+KNOWN[sha(old)]+".bak")
-        if backup.is_symlink() or (backup.exists() and backup.read_bytes()!=old):
-            raise ValueError("Ya existe una copia distinta en "+str(backup))
-    AGENT.parent.mkdir(parents=True,exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=AGENT.parent,prefix=".einstein-") as tmp:
-        temp_agent = Path(tmp)/"agent.toml"
-        temp_agent.write_bytes(agent)
-        try:
-            for dest,files in pending:
-                dest.parent.mkdir(parents=True,exist_ok=True)
-                stage = Path(tempfile.mkdtemp(dir=dest.parent,prefix=".einstein-"))
-                staged.append((stage,dest,files))
-                for rel,body in files.items():
-                    target=stage/rel
-                    target.parent.mkdir(parents=True,exist_ok=True)
-                    target.write_bytes(body)
-                if not same_files(stage,files):
-                    raise OSError("Error preparando "+dest.name)
-            if backup and not backup.exists():
-                with backup.open("xb") as stream:
-                    stream.write(old)
-            if backup:
-                print("  Respaldo del agente anterior en",backup)
-            for stage,dest,files in staged:
-                if dest.exists() or dest.is_symlink():
-                    raise FileExistsError(str(dest))
-                stage.rename(dest)
-                created.append((dest,files))
-                if not same_files(dest,files):
-                    raise OSError("Falló la verificación de "+dest.name)
-            for path,content in new_profiles:
-                path.parent.mkdir(parents=True,exist_ok=True)
-                with path.open("xb") as stream:
-                    written.append(path)
-                    stream.write(content)
-                if path.read_bytes()!=content:
-                    raise OSError("Error verificando "+path.name)
-            if old!=agent:
-                if old is None:
-                    with AGENT.open("xb") as out:
-                        updated = True
-                        out.write(agent)
-                else:
-                    if AGENT.is_symlink() or AGENT.read_bytes()!=old:
-                        raise OSError("El agente cambió durante la instalación.")
-                    os.replace(temp_agent,AGENT)
-                    updated=True
-            if AGENT.read_bytes()!=agent:
-                raise OSError("No fue posible verificar el agente.")
-        except BaseException:
-            for path in written:
+
+def set_file(path, before, after):
+    if read_managed(path) != before:
+        raise OSError("El archivo cambió durante la operación: " + str(path))
+    if after is None:
+        path.unlink()
+    elif before is None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("xb") as w:
+            try:
+                w.write(after)
+                w.flush()
+            except BaseException:
+                w.close()
                 path.unlink(missing_ok=True)
-            if updated:
-                if old is None:
-                    AGENT.unlink(missing_ok=True)
-                else:
-                    temp_agent.write_bytes(old)
-                    os.replace(temp_agent,AGENT)
-            for dest,files in reversed(created):
-                for rel in files:
-                    path=dest/rel
-                    if path.is_file() and path.read_bytes()==files[rel]:
-                        path.unlink()
-                for path in sorted((x for x in dest.rglob("*") if x.is_dir()),reverse=True):
-                    if not any(path.iterdir()):
-                        path.rmdir()
-                if not any(dest.iterdir()):
-                    dest.rmdir()
-            raise
-        finally:
-            for stage,_,_ in staged:
-                if stage.exists():
-                    shutil.rmtree(stage)
+                raise
+    else:
+        with tempfile.TemporaryDirectory(dir=path.parent, prefix=".einstein-") as tmp:
+            new = Path(tmp) / "new"
+            new.write_bytes(after)
+            if read_managed(path) != before:
+                raise OSError("Cambio concurrente: " + str(path))
+            os.replace(new, path)
+
+
+def empty_folders(folders):
+    for folder in sorted(folders, key=lambda p: len(p.parts), reverse=True):
+        try:
+            if not linked(folder):
+                folder.rmdir()  # Only ever remove an empty directory.
+        except OSError:
+            pass
+
+
+def transact(changes, cleanup=()):
+    # Changes are exact byte triples, never paths extracted from an archive.
+    done = []
+    try:
+        for path, before, after in changes:
+            set_file(path, before, after)
+            done.append((path, before, after))
+            if read_managed(path) != after:
+                raise OSError("Error verificando " + str(path))
+    except BaseException:
+        for path, before, after in reversed(done):
+            set_file(path, after, before)
+        empty_folders(cleanup)
+        raise
+
+
+def created_folders(changes):
+    folders = set()
+    for key, (path, _, _) in changes.items():
+        if key.startswith(("user/", "legacy/")):
+            root = SKILLS_HOME if key.startswith("user/") else HOME / "skills"
+            folders.update(p for p in path.parents if p != root and p.is_relative_to(root)
+                           and not p.exists())
+    return folders
+
+
+def install(changes):
+    operations = []
+    folders = created_folders(changes)
+    if "agent.toml" in changes:
+        _, old, _ = changes["agent.toml"]
+        if old is not None:
+            backup = AGENT.with_suffix(".toml." + KNOWN[sha(old)] + ".bak")
+            saved = read_managed(backup)
+            if saved is None:
+                operations.append((backup, None, old))
+            elif saved != old:
+                raise ValueError("Ya existe una copia distinta en " + str(backup))
+            print("Respaldo del agente anterior:", backup)
+        if read_managed(RECEIPT) is not None:
+            raise ValueError("Ya existe un registro de reversión. Revisa " + str(RECEIPT))
+        record = {"bundle": DIGEST, "version": VERSION, "root": str(SKILLS_HOME),
+                  "folders": sorted(map(str, folders)), "changes": {
+                      key: None if old is None else base64.b64encode(old).decode("ascii")
+                      for key, (_, old, _) in changes.items()}}
+        operations.append((RECEIPT, None, json.dumps(record, sort_keys=True).encode()))
+    operations.extend(value for key, value in changes.items() if key != "agent.toml")
+    if "agent.toml" in changes:
+        operations.append(changes["agent.toml"])
+    transact(operations, folders)
+
+
+def revert(agent, groups, team):
+    raw = read_managed(RECEIPT)
+    if raw is None:
+        raise ValueError("No hay una instalación reversible con este instalador.")
+    record = json.loads(raw)
+    if (record.get("bundle") != DIGEST or record.get("version") != VERSION
+            or record.get("root") != str(SKILLS_HOME)):
+        raise ValueError("El registro no corresponde a este paquete y perfil.")
+    inventory_map = inventory(agent, groups, team)
+    changes = record["changes"]
+    if "agent.toml" not in changes or not changes.keys() <= inventory_map.keys():
+        raise ValueError("Registro de reversión inválido.")
+    operations, folders = [], set()
+    for key, prior in changes.items():
+        path, body = inventory_map[key]
+        previous = None if prior is None else base64.b64decode(prior, validate=True)
+        if not recognized(key, previous) or read_managed(path) != body:
+            raise ValueError("Reversión detenida. Archivo modificado o ausente: " + str(path))
+        if key == "agent.toml" and previous is not None:
+            backup = AGENT.with_suffix(".toml." + KNOWN[sha(previous)] + ".bak")
+            if read_managed(backup) != previous:
+                raise ValueError("El respaldo original cambió. Se conserva la instalación.")
+        if key.startswith(("user/", "legacy/")):
+            root = SKILLS_HOME if key.startswith("user/") else HOME / "skills"
+            folders.update(p for p in path.parents if p != root and p.is_relative_to(root)
+                           and str(p) in record["folders"])
+        operations.append((path, body, previous))
+    operations.sort(key=lambda change: change[0] == AGENT)
+    operations.append((RECEIPT, raw, None))
+    transact(operations)
+    empty_folders(folders)
+    print("Reversión completada. Coordinador:", installed_version(agent))
+    print("Se conserva el entorno de Python y cualquier respaldo del coordinador.")
+
 
 def ready():
     if ENV.is_symlink() or not PY.is_file() or not (ENV/"pyvenv.cfg").is_file():
@@ -311,35 +426,84 @@ def cli():
             return [node,str(js)]
     return []
 
+def demo_article(folder):
+    """Run the source-to-manuscript flow privately, without invoking any model."""
+    def skill(name):
+        root = SKILLS_HOME/name
+        return root if root.is_dir() else HOME/'skills'/name
+
+    def step(name, script, *args):
+        tool = skill(name)/'scripts'/script
+        subprocess.run([str(PY), '-I', '-B', str(tool), *map(str, args)], check=True)
+
+    if folder.exists() or folder.is_symlink():
+        raise ValueError('La demostración necesita una carpeta nueva.')
+    folder = folder.absolute()
+    folder.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=folder.parent) as tmp:
+        out = Path(tmp)/'demo'
+        out.mkdir()
+        review = out/'revision.json'
+        shutil.copyfile(skill('lestark-scientific-report')/'assets/ejemplo.json', review)
+        source = json.loads(review.read_bytes())
+        if source.get('simulado') is not True:
+            raise ValueError('La demostración requiere datos ficticios.')
+        graph, paper, audit = out/'mapa.json', out/'manuscrito.json', out/'dictamen.json'
+        step('lestark-scientific-storytelling', 'mapa.py', review, graph)
+        step('lestark-review-article', 'manuscrito.py', graph, paper)
+        step('lestark-journal-editor', 'dictamen.py', review, paper, audit)
+        result = json.loads(audit.read_bytes())
+        if result['bloqueos'] or result['decision'] == 'lectura_humana':
+            raise ValueError('La demostración no conservó los límites de la simulación.')
+        step('lestark-scientific-report', 'articulo.py', paper, out/'formato', '--solo-docx')
+        out.rename(folder)
+    print('Demostración ficticia en', folder)
+    print('El dictamen conserva pendientes intencionados. No hay arbitraje humano.')
+    return 0
+
+
 def main():
-    parser=argparse.ArgumentParser(description="Lestark Einstein V3 para Codex")
+    parser=argparse.ArgumentParser(description="Lestark Einstein " + VERSION + " para Codex")
+    parser.add_argument("--version", action="version", version="Lestark Einstein " + VERSION)
     flags=parser.add_mutually_exclusive_group()
-    flags.add_argument("--sin-internet",action="store_true",help="Instala solo el agente y las 15 skills y ocho perfiles, sin pip")
+    flags.add_argument("--buscar-actualizaciones", action="store_true", help="Consultar versiones estables en GitHub sin instalar ni descargar paquetes")
+    flags.add_argument("--revertir", action="store_true", help="Restaurar el perfil anterior sin alterar Python")
+    flags.add_argument("--sin-internet",action="store_true",help="Instala solo el agente, skills y perfiles, sin pip")
     flags.add_argument("--comprobar",action="store_true",help="Revisa archivos, módulos y disponibilidad de la CLI")
     flags.add_argument("--iniciar",action="store_true",help="Abre una investigación con Einstein en el hilo principal de Codex CLI")
     flags.add_argument("--demo",type=Path,metavar="CARPETA",help="Genera una revisión local simulada en una carpeta vacía")
+    flags.add_argument('--demo-articulo', type=Path, metavar='CARPETA',
+                       help='Probar mapa, redacción, dictamen y Word con datos ficticios')
     args=parser.parse_args()
     if sys.version_info<(3,11):
         print("Se requiere Python 3.11 o superior. Recomendado: Python 3.12 o 3.13 de 64 bits.")
         return 1
-    print("\nLestark Einstein V3  |  Investigación científica con Codex\n")
+    print(f"\nLestark Einstein {VERSION}  |  Investigación científica con Codex\n")
     agent,groups,team=bundle()
-    old,pending,new_profiles=plan(agent,groups,team)
+    print("Coordinador detectado:", installed_version(agent))
+    if args.buscar_actualizaciones:
+        check_updates()
+        return 0
+    if args.revertir:
+        revert(agent, groups, team)
+        return 0
+    changes = plan(agent, groups, team)
     cmd=cli()
-    extras_only = (old == agent and not pending and bool(new_profiles)
-                   and all(path.suffix != ".toml" for path, _ in new_profiles))
-    if args.demo:
+    extras_only = bool(changes) and all(k.startswith(("user/", "legacy/")) for k in changes)
+    if args.demo or args.demo_articulo:
         print("Preparando la demostración local...",flush=True)
-        if old!=agent or pending or new_profiles:
-            raise ValueError("Primero instala la V3.")
+        if changes:
+            raise ValueError("Primero instala la V4.")
         if not ready():
             raise ValueError("Falta el entorno científico. Ejecuta el instalador sin argumentos.")
+        if args.demo_articulo:
+            return demo_article(args.demo_articulo)
         folder=SKILLS_HOME/"lestark-scientific-report"
         if not folder.is_dir():folder=HOME/"skills"/folder.name
         return subprocess.call([str(PY),"-I","-B",str(folder/"scripts/crear.py"),str(folder/"assets/ejemplo.json"),str(args.demo),"--pptx"])
     if args.iniciar:
         import tomllib
-        if old!=agent or pending or new_profiles:
+        if changes:
             raise ValueError("Primero ejecuta el instalador sin argumentos.")
         if not cmd:
             raise ValueError("No se encontró Codex CLI. Consulta https://developers.openai.com/codex/cli/")
@@ -351,23 +515,22 @@ def main():
                 +"\n\nPregunta del usuario\n"+question)
         return subprocess.call(cmd+["--",prompt])
     if args.comprobar:
-        complete = old==agent and not pending and not new_profiles
+        complete = not changes
     else:
-        if old!=agent or pending or new_profiles:
+        if changes:
             print("\nInstalando archivos para el usuario actual...")
-            install(agent,old,pending,new_profiles)
-            actual,missing,profiles=plan(agent,groups,team)
-            if actual!=agent or missing or profiles:
+            install(changes)
+            if plan(agent, groups, team):
                 raise OSError("Instalación incompleta. Revisa los archivos indicados.")
         complete = True
     if args.comprobar and extras_only:
-        print("\nEinstein V3 ya está instalado con las 15 skills y los 8 perfiles.")
+        print(f"\nCoordinador {VERSION} y {len(team)} perfiles verificados.")
         print("Solo faltan archivos complementarios de la distribución:")
-        for path, _ in new_profiles:
+        for path, _, _ in changes.values():
             print("  -", path)
         print("Ejecuta este instalador con --sin-internet para añadirlos sin descargar dependencias.")
     else:
-        print("\nAgente, 15 skills y 8 perfiles:", "verificados" if complete else "pendientes de instalación")
+        print(f"\nAgente, {len(groups)} skills y {len(team)} perfiles:", "verificados" if complete else "pendientes de instalación")
     print("Agente:",AGENT)
     print("Skills de usuario:",SKILLS_HOME)
     if any((HOME/"skills"/n).is_dir() for n in SKILLS):

@@ -222,7 +222,7 @@ def slides(d,out):
         a=frame('Cobertura del conjunto revisado');a.shapes.add_picture(str(p),Inches((13.33-w*f)/2),Inches(2.1),width=Inches(w*f))
     prs.save(out/'sintesis.pptx')
 def run():
-    p=argparse.ArgumentParser(description='Lestark Einstein V3 · '+MODE)
+    p=argparse.ArgumentParser(description='Lestark Einstein V4 · '+MODE)
     p.add_argument('entrada',type=Path);p.add_argument('salida',type=Path)
     p.add_argument('--pptx',action='store_true')
     args=p.parse_args()

@@ -1,5 +1,9 @@
 # Einstein releases
 
+## 4.0.0 · Candidate
+
+Adds three original editorial workflows, three attributed writing and review modules and three referee/editor profiles. Includes per-request templates, a default article layout, bilingual consistency controls and an isolated article demo. Supports recognized V3 upgrades, rollback and opt-in update checks. Public distribution requires an explicit maintainer decision.
+
 ## 3.0.1
 
 The diagnostic command now distinguishes missing supplementary license files and template archives from a missing installation. It lists the files and offers an offline repair without touching existing profiles. The original 330 packaged resources are unchanged. The installer selects the available PyMuPDF 1.28.2 wheel on Intel Macs. Other platforms retain the 2.2 pin.

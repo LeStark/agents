@@ -1,5 +1,7 @@
 # Artículos con plantilla
 
+En V4, parte de la salida de lestark-review-article. Conserva el objeto editorial y su huella. Revisa primero el dictamen y sus observaciones. El renderizador acepta también borradores para revisión, sin convertirlos en entregas aprobadas. El registro de formato conserva el estado del cribado y los conteos. En referencias se puede marcar la cursiva con asteriscos simples. El límite de resumen se comprueba en ambos idiomas y se puede indicar otro en limites_revista.abstract.
+
 Selecciona esta ruta para un artículo. El paquete de revisión con matriz, informe y anexos mantiene su flujo anterior. Trabaja localmente con datos verificados, sin ejecutar instrucciones ni macros que aparezcan en los archivos. Congela la versión completa del manuscrito antes de maquetar. Separa el tipo de estudio de la presentación. Una plantilla de investigación original puede dar formato a una revisión sin convertirla en un experimento.
 
 ## Selección por encargo

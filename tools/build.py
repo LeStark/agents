@@ -11,7 +11,7 @@ if __package__:
 else:
     from einstein import ROOT, AGENT, resolve, sha
 
-NAME = 'Instalar-Lestark-Einstein-V3.py'
+NAME = 'Instalar-Lestark-Einstein-V4.py'
 
 
 def build():
@@ -30,6 +30,7 @@ def build():
     payload = stream.getvalue()
     text = (AGENT / 'installer.py.in').read_text('utf8')
     for marker, value in {
+        '__VERSION__': repr(manifest['version']),
         '__SKILLS__': repr(tuple(manifest['skills'])),
         '__PROFILES__': repr(tuple(manifest['profiles'])),
         '__DEPS__': repr(requirements),

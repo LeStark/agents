@@ -13,20 +13,26 @@ class EinsteinSourceTests(unittest.TestCase):
         cls.files = resolve()
 
     def test_inventory(self):
-        self.assertEqual(len(self.files), 333)
+        expected = json.loads((AGENT / 'sources.lock.json').read_bytes())['files']
+        self.assertEqual(set(expected), set(self.files))
+        self.assertEqual(len(self.files), len(expected))
         for name in ('scripts/articulo.py', 'references/articulo.md'):
             self.assertIn('lestark-scientific-report/' + name, self.files)
         manifest = json.loads((AGENT / 'agent.json').read_bytes())
         instructions = tomllib.loads(self.files['agent.toml'].decode())['developer_instructions']
-        self.assertEqual(len(manifest['skills']), 15)
-        self.assertEqual(len(manifest['profiles']), 8)
+        self.assertEqual(len(manifest['skills']), 21)
+        self.assertEqual(manifest['version'], '4.0.0')
+        self.assertEqual(len(manifest['profiles']), 11)
         for key in manifest['profiles']:
             self.assertIn(key, instructions)
             self.assertEqual(tomllib.loads(self.files[f'team/{key}.toml'].decode())['name'], key)
         for key in manifest['skills']:
             self.assertIn(key, instructions)
             self.assertIn(f'{key}/SKILL.md', self.files)
-            if not key.startswith('lestark-'):
+            if key.startswith('nature-'):
+                self.assertIn(f'{key}/LICENSE-Apache-2.0.txt', self.files)
+                self.assertIn(f'{key}/NOTICE.md', self.files)
+            elif not key.startswith('lestark-'):
                 self.assertIn(f'{key}/LICENSE-K-Dense.md', self.files)
         for key, content in self.files.items():
             if key.endswith('.py'):

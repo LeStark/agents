@@ -1,52 +1,41 @@
-# Einstein 3.0.1 para Codex
+# Lestark Einstein 4.0.0 para Codex
 
-[Catálogo](../../../README.es.md) · [Perfiles](../codex/) · [Ejemplo ficticio](../../../src/evidence/example.json)
+[Catálogo](../../../README.es.md) · [Cambios](CHANGELOG.md) · [Evaluación](evaluation.md) · [Revistas](venue-study.md)
 
-## Instalación en Windows
+## Instalar o pasar desde la serie 3
 
-Descarga [el instalador](https://github.com/LeStark/agents/releases/download/einstein-v3.0.1/Instalar-Lestark-Einstein-V3.py) y [su suma SHA-256](https://github.com/LeStark/agents/releases/download/einstein-v3.0.1/SHA256SUMS). Utiliza Python 3.12 de 64 bits con venv y una cuenta de usuario normal. Abre PowerShell en la carpeta donde guardaste ambos archivos.
+Usa Python 3.12 de 64 bits, venv y Codex. Conserva el instalador para revertir. El PDF de artículos requiere LibreOffice. Para descargar las bibliotecas científicas necesitas internet la primera vez. Trabaja sin privilegios de administrador.
 
-```powershell
-Get-FileHash .\Instalar-Lestark-Einstein-V3.py -Algorithm SHA256
-Get-Content .\SHA256SUMS
-```
+1. Obtén el instalador V4 y SHA256SUMS del mismo paquete. Si todavía no aparece en [publicaciones](https://github.com/LeStark/agents/releases), usa la entrega privada verificada o compila esta versión según la [guía de construcción](../../../docs/releasing.md).
+2. Abre PowerShell en la carpeta del paquete y comprueba la huella de la misma revisión.
 
-Compara ambas huellas. Si coinciden, ejecuta lo siguiente.
+~~~powershell
+$archivo = ".\Instalar-Lestark-Einstein-V4.py"
+$esperada = ((Get-Content .\SHA256SUMS -Raw) -split '\s+')[0]
+if ((Get-FileHash $archivo -Algorithm SHA256).Hash -ne $esperada) { throw "Huella diferente" }
+python $archivo --version
+python $archivo
+if ($LASTEXITCODE -eq 0) { python $archivo --comprobar }
+~~~
 
-```powershell
-python .\Instalar-Lestark-Einstein-V3.py
-python .\Instalar-Lestark-Einstein-V3.py --comprobar
-python .\Instalar-Lestark-Einstein-V3.py --demo EinsteinDemo
-```
+3. Si tienes el entorno científico compatible, puedes ejecutar `python $archivo --sin-internet` en lugar de la instalación completa y después `python $archivo --comprobar`. Esta opción omite pip. Cuando falte el entorno, ejecuta el instalador sin opciones. En macOS o Linux verifica mediante `shasum -a 256` o `sha256sum` y usa `python3`.
+4. Abre una conversación nueva de Codex. La comprobación debe mostrar el coordinador 4.0.0, 21 skills, 11 perfiles y el entorno verificado. La CLI solo se necesita para la opción `--iniciar`.
+5. Para probar sin un modelo ni datos privados usa `python $archivo --demo-articulo DemoArticulo`. Genera una matriz ficticia, un mapa de argumentos, un manuscrito, un dictamen con pendientes intencionales y Word. La opción `--demo DemoInforme` conserva el informe con anexos. Usa carpetas nuevas.
 
-En Mac Intel, el instalador selecciona PyMuPDF 1.28.2 para disponer de un paquete compatible. En macOS y Linux usa `shasum -a 256` o `sha256sum` y ejecuta `python3 Instalar-Lestark-Einstein-V3.py` con las mismas opciones. Abre el archivo explorador.html de la carpeta EinsteinDemo. Elige una carpeta nueva o vacía.
+## Usar el agente
 
-Los perfiles quedan en `~/.codex/agents` o en la ruta configurada mediante CODEX_HOME. Las skills nuevas van a `~/.agents/skills`. La actualización respeta los archivos personalizados y crea una copia del coordinador anterior cuando reconoce su versión. Si encuentra diferencias locales, revisa los archivos indicados antes de repetir el proceso.
+> Usa Lestark Einstein para preparar una revisión crítica con la matriz adjunta. Distingue el efecto frente a cada control, verifica el resumen español y el abstract en inglés y entrega Word y PDF. Delega dos lecturas separadas e informa de cualquier límite.
 
-La instalación completa descarga las bibliotecas científicas. Si falla la descarga, vuelve a ejecutar el instalador. Usa `--sin-internet` para instalar solo archivos. La demostración necesita el entorno completo. Codex se instala por separado. Para iniciar desde la terminal, usa `--iniciar` con Codex CLI. Evita incluir material confidencial en esa pregunta porque se pasa como argumento del proceso.
+Si adjuntas una plantilla Word, prevalece en ese encargo. Si falta, Einstein usa el formato integrado. Una plantilla ilegible requiere corrección o elección expresa. La [guía de artículos](../../../skills/lestark-scientific-report/references/articulo.md) detalla la estructura aceptada. Si la revista no está definida, el manuscrito queda sujeto a verificación editorial.
 
-## Primera investigación
+En artículos, el coordinador parte de los resultados verificados y usa el [mapa de argumentos](../../../skills/lestark-scientific-storytelling/SKILL.md), la [síntesis](../../../skills/lestark-review-article/SKILL.md) y el [dictamen](../../../skills/lestark-journal-editor/SKILL.md). Los módulos de estilo se incluyen localmente. La ruta de informe mantiene los anexos, figuras y el explorador. Los registros y anexos pueden contener material privado. Consérvalos fuera de repositorios públicos.
 
-En esta rama de desarrollo, para preparar un artículo puedes adjuntar una plantilla DOCX al encargo. En su ausencia se usa el formato integrado. Consulta la [guía de artículos](../../../skills/lestark-scientific-report/references/articulo.md). Requiere el instalador compilado de esta rama. La distribución 3.0.1 publicada no contiene esta función.
+## Recuperación y actualizaciones
 
-Abre una conversación nueva en Codex. Indica el objetivo, periodo, criterios de inclusión y entregables.
+La instalación utiliza las carpetas de agentes bajo CODEX_HOME, normalmente ~/.codex, y las skills de usuario bajo ~/.agents/skills o su ubicación compatible anterior. Detecta las versiones conocidas 3.0.1 y 3.0.1 con plantillas. Antes de sustituirlas guarda el coordinador previo y un registro de reversión en el perfil de Einstein. Conserva esos respaldos. Un archivo modificado detiene la operación y se identifica para revisión.
 
-> Usa Lestark Einstein para comparar la comprensión lectora en papel y pantalla. Busca también resultados negativos. Delega en subagentes si es útil. Entrega la matriz y explica qué estudios no se pueden comparar.
+- `python $archivo --buscar-actualizaciones` consulta versiones estables mediante la API pública de GitHub. No instala nada.
+- `python $archivo --revertir` restaura los archivos gestionados desde el registro de este instalador. Conserva el entorno de Python. Ante discrepancias revisa los archivos indicados antes de volver a intentar.
+- Después de instalar o revertir, vuelve a abrir Codex. Verifica la versión restaurada con su instalador correspondiente.
 
-El coordinador decide cuándo convocar especialistas, con un máximo solicitado de cuatro simultáneos y sujeto a los límites del cliente. Cada hilo consume recursos. Si no hay delegación, trabaja por etapas y declara esa limitación.
-
-## Cómo interpretar un informe
-
-- Distingue estudios, publicaciones y resultados. Un mismo ensayo puede tener varios artículos.
-- Cada celda del mapa representa estudios únicos por tema y desenlace. El color indica cobertura. Un cero indica que la selección no contiene estudios para esa combinación.
-- Abre una ficha del tablero para consultar el contexto, las limitaciones y la ubicación de la evidencia.
-- Revisa las afirmaciones en sus fuentes originales. Dos lecturas de IA no sustituyen la revisión humana.
-- El tablero y el ZIP incorporan datos de la revisión. Verifica confidencialidad y permisos antes de compartirlos. No incluyas claves ni documentos restringidos.
-
-## Alcance
-
-La instalación está dirigida a Codex. Las consultas a índices bibliográficos pueden requerir red y credenciales. Las herramientas externas de imágenes requieren autorización separada. La generación local de informes parte de datos estructurados y no ejecuta una búsqueda por sí sola.
-
-## Si ya tienes Einstein V3
-
-Si el diagnóstico indica que solo faltan recursos complementarios, ejecuta una vez el instalador con la opción --sin-internet. Se añadirán los avisos y el paquete de plantillas que falten. Vuelve a ejecutar --comprobar para confirmar el resultado.
+La automatización encuentra inconsistencias y solicita revisión cuando faltan datos. Un resultado favorable no certifica la veracidad de una publicación, la aceptación de una revista ni la autoría humana.

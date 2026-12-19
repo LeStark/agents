@@ -122,6 +122,21 @@ class ArticleTests(unittest.TestCase):
         Document().save(self.template)
         self.assertIn('claves', self.render(self.template)['conflictos_revista'][0])
 
+    def test_validate_the_pdf_sibling_not_the_word_file(self):
+        from reportlab.pdfgen import canvas
+        def convert(docx):
+            out = canvas.Canvas(str(docx.with_suffix('.pdf')))
+            out.drawString(50, 700, 'Synthetic manuscript')
+            out.showPage()
+            out.drawString(50, 700, 'Synthetic bibliography')
+            out.save()
+        self.src.write_text(json.dumps(self.data), encoding='utf-8')
+        self.convert.side_effect = convert
+        result = self.module.render(self.src, self.target)
+        self.assertEqual(result['conteos']['paginas_pdf'], 2)
+        self.assertIn('Articulo.pdf', result['salidas'])
+        self.assertIn('Articulo.docx', result['salidas'])
+
     def test_failed_conversion_does_not_publish_half_output(self):
         self.src.write_text(json.dumps(self.data), encoding='utf-8')
         self.convert.side_effect = ValueError('conversion')
