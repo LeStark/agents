@@ -44,9 +44,9 @@ class MixedLayoutInstallTests(unittest.TestCase):
             installer.write_bytes(build())
 
             def call(script, *args):
-                p = subprocess.run([sys.executable, '-I', '-B', '-S', str(script),
+                p = subprocess.run([sys.executable, '-I', '-X', 'utf8', '-B', '-S', str(script),
                                     *(str(a) for a in args)],
-                                   cwd=base, env=env, text=True,
+                                   cwd=base, env=env, text=True, encoding='utf-8',
                                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
                 self.assertEqual(p.returncode, 0, p.stdout)
                 return p.stdout
