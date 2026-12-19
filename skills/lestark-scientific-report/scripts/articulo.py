@@ -403,10 +403,14 @@ def render(input_file, output, template=None, pdf=True):
         if pdf:
             to_pdf(article)
             from pypdf import PdfReader
-            pages = PdfReader(str(article)).pages
-            if not pages or not any((p.extract_text() or '').strip() for p in pages):
-                raise ValueError('No se pudo verificar texto en el PDF.')
-            meta['conteos']['paginas_pdf'] = len(pages)
+            from pypdf.errors import PdfReadError
+            try:
+                pages = PdfReader(BytesIO(article.with_suffix('.pdf').read_bytes())).pages
+                if not pages or not any((p.extract_text() or '').strip() for p in pages):
+                    raise ValueError('No se pudo verificar texto en el PDF.')
+                meta['conteos']['paginas_pdf'] = len(pages)
+            except PdfReadError as exc:
+                raise ValueError('El PDF no se pudo abrir tras la conversión.') from exc
         for name, key in [('Highlights', 'highlights'), ('Author Statement', 'contribuciones')]:
             if data.get(key):
                 extra = Document()
