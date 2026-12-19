@@ -40,3 +40,7 @@ Copyright Elsevier Ltd. The three elsarticle templates and three bibliography st
 Archive SHA-256: `f25a3e1b006e0f86abb091a02f3afa7c6d60491665c7aa89f70cc5609e14d9dc`.
 
 Instructions and examples referencing third-party services do not supply credentials, data rights or subscriptions.
+
+## Paper Orchestra · architectural reference
+
+Source: [google-research/paper-orchestra](https://github.com/google-research/paper-orchestra), source tree `4e3c0c0a9a8407653d751ca9f44e77dd7498e01b`, Apache-2.0. The V5 design draws on its staged manuscript production, iterative draft evaluation and reference-set metrics. The new Einstein implementation is original LeStark code; no upstream executable, prompt, template, dataset, generated-code execution, API client or file is redistributed. The upstream license applies to upstream code, not to independently implemented functionality. See [integration decisions](agents/einstein/docs/v5-project.md).

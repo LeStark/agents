@@ -11,7 +11,7 @@ if __package__:
 else:
     from einstein import ROOT, AGENT, resolve, sha
 
-NAME = 'Instalar-Lestark-Einstein-V4.py'
+NAME = 'Instalar-Lestark-Einstein-V5.py'
 
 
 def build():

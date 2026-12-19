@@ -19,7 +19,7 @@ The first four steps work offline using the standard library. The last step chec
 - Direct dependencies are pinned. The installer selects PyMuPDF 1.28.2 on Intel macOS because the 2.2 release has no matching wheel. CI runs the full installation on an Intel Mac, Windows and Linux. Transitive packages are resolved on installation and written to the virtual environment's `versiones.txt`. Installer reproducibility does not imply a network-independent Python environment.
 - For a new version, revise the manifest, release name, installer compatibility, workflow gates and both guides in one reviewed change. Rebuild twice, review the installer diff, then update the expected checksum. Never move an existing release tag.
 - Releases are manual. A merge does not publish artifacts. A maintainer may choose Agent checks → Run workflow on main with the publish input explicitly enabled after reviewing the version and all checks. The job verifies digests and refuses to overwrite existing tags. Do not publish a candidate on behalf of a user who only requested implementation.
-- For 4.0.0, compare the generated installer and SHA256SUMS with the repository checksum. Run --demo-articulo and --revertir in an isolated profile. Verify a previous V3 distribution and the template preview separately. The example is fictional. Keep all real assessments private.
+- For 5.0.0, compare the generated installer and SHA256SUMS with the repository checksum. Run --demo-articulo and --revertir in an isolated profile. Verify previous V3 and V4 distributions and the template preview separately. The example is fictional. Keep all real assessments private.
 
 ## Scope of the checks
 

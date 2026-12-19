@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Lestark Einstein V4 para Codex · https://github.com/LeStark/agents
+"""Lestark Einstein V5 para Codex · https://github.com/LeStark/agents
 Instalador generado desde fuentes. El contenido se verifica antes de instalar.
 Uso en Windows, macOS o Linux con Python 3.12 o 3.13 recomendado.
-  python Instalar-Lestark-Einstein-V4.py                 Instalar o comprobar de nuevo
-  python Instalar-Lestark-Einstein-V4.py --sin-internet Solo agente, skills y perfiles
-  python Instalar-Lestark-Einstein-V4.py --comprobar    Diagnóstico sin cambios
-  python Instalar-Lestark-Einstein-V4.py --revertir     Restaurar archivos anteriores
-  python Instalar-Lestark-Einstein-V4.py --buscar-actualizaciones  Consultar GitHub
-  python Instalar-Lestark-Einstein-V4.py --demo Carpeta  Probar con datos ficticios
-  python Instalar-Lestark-Einstein-V4.py --iniciar      Nueva investigación en Codex CLI
+  python Instalar-Lestark-Einstein-V5.py                 Instalar o comprobar de nuevo
+  python Instalar-Lestark-Einstein-V5.py --sin-internet Solo agente, skills y perfiles
+  python Instalar-Lestark-Einstein-V5.py --comprobar    Diagnóstico sin cambios
+  python Instalar-Lestark-Einstein-V5.py --revertir     Restaurar archivos anteriores
+  python Instalar-Lestark-Einstein-V5.py --buscar-actualizaciones  Consultar GitHub
+  python Instalar-Lestark-Einstein-V5.py --demo Carpeta  Probar con datos ficticios
+  python Instalar-Lestark-Einstein-V5.py --iniciar      Nueva investigación en Codex CLI
 
 Las instrucciones, referencias y scripts se incluyen en el archivo. El modo normal
 usa pip en un entorno aislado del usuario para descargar dependencias de PyPI.
@@ -40,6 +40,7 @@ KNOWN = {"ca5d7d5e1349c3e2e327aab47da27b25de91068fd1940a426aa5925c688f5407":"v1"
 KNOWN["54952875c2831476bd5a15463904af27700379e12c99368d4a966f0eea14ceba"]="v2-portable"
 KNOWN["56a36cb65adb997b50e22082b3ad991b125b4b5134ac133065fe742d59e05399"]="v3-0-1"
 KNOWN["747b49ba9a480c0a16800d52011086120001a48b26eddb60209c5efe9ffe5af7"]="v3-hu04"
+KNOWN["e9de56fc4810a91f60a462a35bbfa376d2830e503fabd47598bc59bfc555fb77"]="4.0.0"
 V3_FILES = {
     "lestark-evidence-mapping/scripts/crear.py": "a5141d53e79e6bc6ac4bc0115302b3ceb87382114a2174a7651150db74ac1fb8",
     "lestark-research-dashboard/scripts/crear.py": "76649947a43c6bc51eb31d9543410920b86e36aee1934f8105db4ce2450a2dd4",
@@ -493,7 +494,7 @@ def main():
     if args.demo or args.demo_articulo:
         print("Preparando la demostración local...",flush=True)
         if changes:
-            raise ValueError("Primero instala la V4.")
+            raise ValueError("Primero instala la V5.")
         if not ready():
             raise ValueError("Falta el entorno científico. Ejecuta el instalador sin argumentos.")
         if args.demo_articulo:

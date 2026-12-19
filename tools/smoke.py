@@ -31,6 +31,9 @@ if __name__ == '__main__':
         article = base / '.agents/skills/lestark-scientific-report/scripts/articulo.py'
         subprocess.run([str(py), str(ROOT / 'tests/test_article.py'), '-v'],
                        cwd=tmp, env=dict(env, TEST_ARTICLE_SCRIPT=str(article)), check=True)
+        scripts = base / '.agents/skills/lestark-manuscript-engine/scripts'
+        subprocess.run([str(py), '-I', str(ROOT / 'tests/test_engine_e2e.py'), '-v'],
+                       cwd=tmp, env=dict(env, TEST_ENGINE_SCRIPTS=str(scripts)), check=True)
         subprocess.run([sys.executable, str(asset), '--revertir'], env=env, check=True, cwd=tmp)
         if article.exists() or (base / '.codex/agents/lestark-einstein.toml').exists():
             raise SystemExit('Rollback left managed files in a clean profile.')

@@ -1,6 +1,10 @@
 # Einstein releases
 
-## 4.0.0 · Candidate
+## 5.0.0 · Candidate
+
+Adds the local manuscript engine with durable stage checkpoints, evidence-bound planning, iterative version review, citation coverage and a controlled LaTeX source export. Retains the V4 roles, rendering and evidence workflow; upgrades recognized V4 files. No new external model service or runtime dependency. A release remains a separate maintainer decision.
+
+## 4.0.0 · Published
 
 Adds three original editorial workflows, three attributed writing and review modules and three referee/editor profiles. Includes per-request templates, a default article layout, bilingual consistency controls and an isolated article demo. Supports recognized V3 upgrades, rollback and opt-in update checks. Public distribution requires an explicit maintainer decision.
 

@@ -54,6 +54,16 @@ class InstallerTests(unittest.TestCase):
         self.assertEqual(len(list(self.agent.parent.glob('*.toml'))), 1 + len(self.m['PROFILES']))
         self.assertEqual(self.agent.read_bytes(), self.m['bundle']()[0])
 
+    def test_v5_offline_installs_engine(self):
+        self.offline()
+        scripts = self.skills / 'lestark-manuscript-engine' / 'scripts'
+        self.assertTrue((scripts.parent / 'SKILL.md').is_file())
+        for script in ('engine.py', 'planning.py', 'refinement.py', 'evaluation.py', 'export.py'):
+            self.assertTrue((scripts / script).is_file(), script)
+        self.assertEqual(self.m['KNOWN']['e9de56fc4810a91f60a462a35bbfa376d2830e503fabd47598bc59bfc555fb77'], '4.0.0')
+        self.offline(flag='--revertir')
+        self.assertFalse(scripts.exists())
+
     def test_existing_v3_backfills_notices_without_moving_skills(self):
         self.offline()
         license_file = self.skills / 'literature-review' / 'LICENSE-K-Dense.md'
