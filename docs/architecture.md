@@ -18,3 +18,7 @@ Only Codex is implemented. Adding another runtime requires an adapter, manifest 
 ## Publication boundary
 
 A tagged release is built from tracked source files. Local profiles, tokens, private data and build caches do not belong to the release. Keep read-only validation separate from the job authorized to publish. Do not run research on live data in CI.
+
+## V5 manuscript runtime
+
+The local `lestark-manuscript-engine` skill adds a persistent manuscript project orchestrated by the native Codex coordinator. It operates after evidence mapping and uses the existing writer, reviewers, editor and renderer. Its scripts hold state and validate artifacts; they do not invoke or simulate models. See the [five-sprint project](../agents/einstein/docs/v5-project.md) and the [skill](../skills/lestark-manuscript-engine/SKILL.md).

@@ -9,4 +9,6 @@
 | [Review article](lestark-review-article/SKILL.md) | Manuscript and citation ledger from a verified synthesis |
 | [Journal editor](lestark-journal-editor/SKILL.md) | Revision comparison, objections and editorial decision |
 
-The packager adds the [shared renderer](../src/evidence/render.py) and [example](../src/evidence/example.json) to the three original reporting skills listed in the [mode mapping](../agents/einstein/render-modes.json). The editorial tools have their own scripts. Run the installed V4 demo with --demo-articulo and a new output directory.
+The packager adds the [shared renderer](../src/evidence/render.py) and [example](../src/evidence/example.json) to the three original reporting skills listed in the [mode mapping](../agents/einstein/render-modes.json). The editorial tools have their own scripts. Run the installed V5 demo with --demo-articulo and a new output directory.
+
+[V5 Manuscript engine](lestark-manuscript-engine/SKILL.md) — resumable scientific article production and local editorial gates.

@@ -1,8 +1,8 @@
 {
   "id": "einstein",
   "name": "Lestark Einstein",
-  "version": "4.0.0",
-  "summary": "Evidence synthesis, critical reviews, bilingual abstracts and traceable journal manuscripts.",
+  "version": "5.0.0",
+  "summary": "Evidence synthesis and checkpointed scientific manuscript production with traceable editorial gates.",
   "runtime": "codex",
   "coordinator": "lestark-einstein",
   "profiles": [
@@ -39,7 +39,8 @@
     "nature-reviewer",
     "lestark-scientific-storytelling",
     "lestark-review-article",
-    "lestark-journal-editor"
+    "lestark-journal-editor",
+    "lestark-manuscript-engine"
   ],
   "external_services": [
     "Public literature indexes when requested",
