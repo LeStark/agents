@@ -4,8 +4,8 @@
     {
       "id": "einstein",
       "name": "Lestark Einstein",
-      "version": "3.0.1",
-      "summary": "Traceable literature reviews, scientific writing and local evidence reports.",
+      "version": "4.0.0",
+      "summary": "Evidence synthesis, critical reviews, bilingual abstracts and traceable journal manuscripts.",
       "runtime": "codex",
       "coordinator": "lestark-einstein",
       "profiles": [
@@ -16,7 +16,10 @@
         "einstein-critica",
         "einstein-redaccion",
         "einstein-visualizacion",
-        "einstein-edicion"
+        "einstein-edicion",
+        "einstein-revisor-metodos",
+        "einstein-revisor-editorial",
+        "einstein-editor-revista"
       ],
       "skills": [
         "literature-review",
@@ -33,7 +36,13 @@
         "venue-templates",
         "lestark-evidence-mapping",
         "lestark-research-dashboard",
-        "lestark-scientific-report"
+        "lestark-scientific-report",
+        "nature-writing",
+        "nature-polishing",
+        "nature-reviewer",
+        "lestark-scientific-storytelling",
+        "lestark-review-article",
+        "lestark-journal-editor"
       ],
       "external_services": [
         "Public literature indexes when requested",

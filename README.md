@@ -8,20 +8,20 @@ Specialized agents for repeatable work in Codex. Install an agent independently 
 
 | Agent | Runtime | Expertise | Version |
 | --- | --- | --- | --- |
-| [Lestark Einstein](agents/einstein/) | Codex | Literature reviews, evidence mapping, scientific reports | 3.0.1 |
+| [Lestark Einstein](agents/einstein/) | Codex | Literature reviews, evidence mapping, scientific reports | 4.0.0 |
 
-### Lestark Einstein
+### Lestark Einstein 4.0.0
 
-**[Download the Codex installer](https://github.com/LeStark/agents/releases/download/einstein-v3.0.1/Instalar-Lestark-Einstein-V3.py)** · [SHA-256](https://github.com/LeStark/agents/releases/download/einstein-v3.0.1/SHA256SUMS) · [Setup](agents/einstein/README.md)
+[Setup and rollback](agents/einstein/README.md) · [Published versions](https://github.com/LeStark/agents/releases) · [Expected installer SHA-256](agents/einstein/SHA256SUMS)
 
-```sh
-python Instalar-Lestark-Einstein-V3.py
-python Instalar-Lestark-Einstein-V3.py --comprobar
-```
+**One coordinator, 11 specialist profiles and 21 skills.** Einstein separates reports from journal articles, groups findings by question, compares bilingual abstracts, records objections and renders Word and PDF using a supplied DOCX or built-in styles. AI readings require human review.
 
-Use 64-bit Python 3.12. The first full install downloads scientific libraries.
-
-**1 coordinator · 8 specialist profiles · 15 skills.** Start from a research question, keep different reports of the same study linked, and follow a finding back to its source. The local reporting tools produce editable documents and an interactive evidence explorer. All demonstration records are fictional.
+~~~sh
+python Instalar-Lestark-Einstein-V4.py --version
+python Instalar-Lestark-Einstein-V4.py
+python Instalar-Lestark-Einstein-V4.py --comprobar
+python Instalar-Lestark-Einstein-V4.py --demo-articulo EinsteinDemo
+~~~
 
 > Use Lestark Einstein to review evidence on reading comprehension in print and on screen. Delegate independent checks where helpful. Separate studies from publications and mark claims that could not be verified.
 

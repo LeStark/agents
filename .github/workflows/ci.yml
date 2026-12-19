@@ -4,6 +4,12 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish the reviewed 4.0.0 installer from main'
+        type: boolean
+        required: true
+        default: false
 permissions:
   contents: read
 jobs:
@@ -34,7 +40,7 @@ jobs:
         with:
           name: einstein-verified
           path: |
-            dist/Instalar-Lestark-Einstein-V3.py
+            dist/Instalar-Lestark-Einstein-V4.py
             dist/SHA256SUMS
           if-no-files-found: error
           retention-days: 7
@@ -44,11 +50,10 @@ jobs:
     if: >-
       github.repository == 'LeStark/agents' &&
       github.ref == 'refs/heads/main' &&
-      (github.event_name == 'workflow_dispatch' ||
-       (github.event_name == 'push' && contains(github.event.head_commit.message, 'Release Einstein 3.0.1')))
+      github.event_name == 'workflow_dispatch' && inputs.publish == true
     permissions:
       contents: write
-    concurrency: einstein-v3-0-1
+    concurrency: einstein-v4-0-0
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -64,11 +69,11 @@ jobs:
         run: |
           set -euo pipefail
           sha256sum -c SHA256SUMS
-          tag=einstein-v3.0.1
+          tag=einstein-v4.0.0
           if gh release view "$tag" >/dev/null 2>&1; then
             echo "Existing release left unchanged."
             exit 0
           fi
-          gh release create "$tag" Instalar-Lestark-Einstein-V3.py SHA256SUMS \
-            --target "$GITHUB_SHA" --title "Lestark Einstein 3.0.1" \
-            --notes "Einstein for Codex. Existing V3 profiles are now distinguished from pending license notices and optional resources. Includes the coordinator, eight specialist profiles and fifteen skills. Tested with Python 3.12 using a fictional review. Download the .py file and verify SHA256SUMS. [Installation](https://github.com/LeStark/agents/blob/$tag/agents/einstein/README.md) · [Guía en español](https://github.com/LeStark/agents/blob/$tag/agents/einstein/docs/guia.md)."
+          gh release create "$tag" Instalar-Lestark-Einstein-V4.py SHA256SUMS \
+            --target "$GITHUB_SHA" --title "Lestark Einstein 4.0.0" \
+            --notes "Einstein for Codex. Manuscript synthesis, bilingual abstract checks, journal templates and editorial review. Includes 11 specialist profiles and 21 skills. Tested with Python 3.12 using a fictional review. Download the .py file and verify SHA256SUMS. [Installation](https://github.com/LeStark/agents/blob/$tag/agents/einstein/README.md) · [Guía en español](https://github.com/LeStark/agents/blob/$tag/agents/einstein/docs/guia.md)."

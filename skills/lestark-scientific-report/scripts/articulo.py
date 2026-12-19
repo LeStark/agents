@@ -20,7 +20,7 @@ from docx.opc.constants import RELATIONSHIP_TYPE as RT
 from docx.shared import Inches, Pt, RGBColor
 
 DEFAULT = 'Research Article template and guidance.docx'
-VERSION = '1.0'
+VERSION = '4.0.0'
 ROLES = {
     'titulo': 'Title', 'autores': 'Normal', 'afiliaciones': 'Normal',
     'etiqueta': 'Heading 1', 'resumen': 'Normal', 'claves': 'Normal',
@@ -71,6 +71,9 @@ def default_document():
             pf.alignment = 1
         if role == 'referencia':
             pf.left_indent, pf.first_line_indent = Inches(.5), Inches(-.5)
+            pf.keep_together = True
+        if role == 'celda':
+            style.font.size = Pt(10.5)
     return doc, roles
 
 
@@ -192,7 +195,15 @@ def paragraph(doc, roles, samples, key, value, cell=None):
             elem.insert(0, props)
     # Keep reference URLs clickable without importing any fields from the guide.
     match = re.search(r'https?://\S+$', value) if key == 'referencia' else None
-    run.text = value[:match.start()] if match else value
+    text = value[:match.start()] if match else value
+    pieces = re.split(r'(\*[^*\n]+\*)', text) if key == 'referencia' else [text]
+    run.text = pieces[0]
+    for k, part in enumerate(pieces[1:], 1):
+        new = deepcopy(run._r)
+        new.text = part[1:-1] if k % 2 else part
+        if k % 2:
+            new.get_or_add_rPr().append(field('i'))
+        p._p.append(new)
     if match:
         url = match.group()
         link = OxmlElement('w:hyperlink')
@@ -243,7 +254,11 @@ def draw_body(doc, add, data, base, roles, is_default):
                 if not i:
                     tr._tr.get_or_add_trPr().append(field('tblHeader'))
                 for cell, val in zip(tr.cells, row):
-                    add('celda', str(val), cell)
+                    par = add('celda', str(val), cell)
+                    if is_default and i == 0:
+                        par.runs[0].bold = True
+                        par.paragraph_format.keep_with_next = True
+                        cell._tc.get_or_add_tcPr().append(field('shd', fill='E6EDF0'))
         elif kind == 'figura':
             path = (base / block['archivo']).resolve()
             if not path.is_relative_to(base) or path.suffix.lower() not in ('.png','.jpg','.jpeg'):
@@ -266,6 +281,12 @@ def compose(data, base, template=None):
         raise ValueError('Se necesitan titulo y cuerpo del artículo.')
     if not isinstance(data['cuerpo'], list):
         raise ValueError('cuerpo debe ser una lista de párrafos y bloques.')
+    abstracts = [b['texto'] for b in data['cuerpo']
+                 if isinstance(b, dict) and b.get('tipo') == 'resumen']
+    if any(re.search(r'\{\{[\w-]+\}\}', t) for t in [
+            data['titulo'], data.get('resumen', ''), *abstracts,
+            *[b if isinstance(b, str) else b.get('texto', '') for b in data['cuerpo']]]):
+        raise ValueError('Quedan marcadores de plantilla en el texto del artículo.')
     for name in ('claves', 'referencias', 'highlights'):
         values = data.get(name, [])
         if not isinstance(values, list) or not all(isinstance(s, str) and s.strip() for s in values):
@@ -275,7 +296,7 @@ def compose(data, base, template=None):
         order, samples = ORDER, {}
         meta = {'origen': 'predeterminada', 'nombre': DEFAULT, 'version': VERSION,
                 'advertencias': []}
-        if not data.get('resumen') or len(data['resumen'].split()) > 400:
+        if not data.get('resumen') or any(len(t.split()) > 400 for t in [data['resumen'], *abstracts]):
             raise ValueError('El formato predeterminado requiere un resumen de hasta 400 palabras.')
         if len(data.get('claves', [])) > 6:
             raise ValueError('El formato predeterminado admite hasta seis palabras clave.')
@@ -290,12 +311,21 @@ def compose(data, base, template=None):
         raise ValueError('Faltan marcadores en la plantilla: ' + ', '.join(omitted) +
                          '. Completa la plantilla o elige --predeterminada.')
     meta['orden'] = order
-    meta['conflictos_revista'] = data.get('conflictos_revista', [])
+    meta['conflictos_revista'] = deepcopy(data.get('conflictos_revista', []))
     if not isinstance(meta['conflictos_revista'], list):
         raise ValueError('conflictos_revista debe ser una lista.')
     if not data.get('revista'):
         meta['advertencias'].append('Revista sin especificar. Conformidad editorial pendiente.')
     guide = data.get('limites_revista', {})
+    limit = guide.get('abstract', guide.get('resumen'))
+    if limit is not None and any(len(t.split()) > int(limit) for t in abstracts):
+        meta['conflictos_revista'].append('Abstract adicional por encima del límite editorial.')
+    if data.get('editorial'):
+        meta['revision_sha256'] = data['editorial'].get('revision_sha256')
+        meta['cribado'] = data['editorial'].get('cribado')
+    meta['conteos'] = {'palabras_resumen': len(data.get('resumen','').split()),
+                       'palabras_abstracts': [len(t.split()) for t in abstracts],
+                       'referencias': len(data.get('referencias', []))}
     for key, count in [('resumen', len(data.get('resumen', '').split())),
                        ('claves', len(data.get('claves', [])))]:
         if key in guide and count > int(guide[key]):
@@ -365,8 +395,18 @@ def render(input_file, output, template=None, pdf=True):
         work.mkdir()
         article = work / 'Articulo.docx'
         doc.save(article)
+        reopened = Document(article)
+        if ([p.text for p in reopened.paragraphs] != [p.text for p in doc.paragraphs]
+                or len(reopened.tables) != len(doc.tables)
+                or len(reopened.inline_shapes) != len(doc.inline_shapes)):
+            raise ValueError('El archivo Word perdió contenido al guardarse.')
         if pdf:
             to_pdf(article)
+            from pypdf import PdfReader
+            pages = PdfReader(str(article)).pages
+            if not pages or not any((p.extract_text() or '').strip() for p in pages):
+                raise ValueError('No se pudo verificar texto en el PDF.')
+            meta['conteos']['paginas_pdf'] = len(pages)
         for name, key in [('Highlights', 'highlights'), ('Author Statement', 'contribuciones')]:
             if data.get(key):
                 extra = Document()

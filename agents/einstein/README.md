@@ -1,26 +1,21 @@
-# Lestark Einstein · 3.0.1
+# Lestark Einstein 4.0.0
 
-Development preview: the [article renderer](../../skills/lestark-scientific-report/references/articulo.md) uses a per-request DOCX or the bundled manuscript style. Build from this branch to test it. The published 3.0.1 download predates this feature.
-
-[Guía en español](docs/guia.md) · [Manifest](agent.json) · [Source inventory](sources.lock.json)
-
-Einstein coordinates a review from scope to evidence extraction, critical appraisal and publication. It uses the user's language, defaulting to Spanish. Files under `codex/` are source profiles. Use the generated installer to materialize the complete skills and scripts.
+[Guía en español](docs/guia.md) · [Manifest](agent.json) · [Source inventory](sources.lock.json) · [Evaluation](docs/evaluation.md)
 
 ## Install
 
-Download [Instalar-Lestark-Einstein-V3.py](https://github.com/LeStark/agents/releases/download/einstein-v3.0.1/Instalar-Lestark-Einstein-V3.py) and [SHA256SUMS](https://github.com/LeStark/agents/releases/download/einstein-v3.0.1/SHA256SUMS). Use a normal user account, [Codex](https://developers.openai.com/codex/cli/) and 64-bit Python 3.12 with venv. Run from the download directory. Use `python3` if required on your system.
+Get Instalar-Lestark-Einstein-V4.py and SHA256SUMS from the same verified delivery. See [releases](https://github.com/LeStark/agents/releases) or [build this revision](../../docs/releasing.md) if the new tag has not been published. Compare the file hash with the expected checksum before executing it. Use 64-bit Python 3.12 and a regular user account. Install LibreOffice separately for article PDF conversion.
 
-```sh
-python Instalar-Lestark-Einstein-V3.py
-python Instalar-Lestark-Einstein-V3.py --comprobar
-python Instalar-Lestark-Einstein-V3.py --demo EinsteinDemo
-```
+~~~sh
+python Instalar-Lestark-Einstein-V4.py --version
+python Instalar-Lestark-Einstein-V4.py
+python Instalar-Lestark-Einstein-V4.py --comprobar
+python Instalar-Lestark-Einstein-V4.py --demo-articulo ArticleDemo
+~~~
 
-The first command installs profiles and downloads packages into a dedicated Python environment. The demo needs a new or empty directory and no API keys. Open `EinsteinDemo/explorador.html` in a browser. Use `--sin-internet` to install files only, then run the normal command when online. Use `--iniciar` for interactive Codex CLI or ask for Lestark Einstein in a new Codex conversation. CLI prompts are passed as process arguments. Avoid confidential details there.
+The first full install downloads dependencies. Use --sin-internet to skip package installation when the scientific environment is already available. --demo runs the original sample report. --demo-articulo demonstrates the local editorial path with fictional data, a deliberately incomplete review and a Word file. Start a new Codex conversation after installing.
 
-Profiles go under `$CODEX_HOME/agents` (default `~/.codex/agents`). New skills go under `~/.agents/skills`. Identical legacy skills are reused. Recognized older coordinators are backed up before replacement. For a local conflict, keep your copy and compare it with source before trying again. An interrupted package download leaves the files in place. Re-run to finish installation.
-
-[Build and verification](../../docs/releasing.md) · [Expected digest](SHA256SUMS)
+Keep the installer, automatic backup and rollback receipt. Recognized V3 files can be upgraded. Personal edits stop the operation. --revertir restores managed files from this installation and keeps the Python environment. --buscar-actualizaciones queries stable GitHub releases without installing them.
 
 ## Research team
 
@@ -35,6 +30,9 @@ Profiles go under `$CODEX_HOME/agents` (default `~/.codex/agents`). New skills g
 | [Writing](codex/einstein-redaccion.toml) | Draft a manuscript from traceable results |
 | [Visualization](codex/einstein-visualizacion.toml) | Map coverage and design figures |
 | [Editing](codex/einstein-edicion.toml) | Check numbers, citations and consistency across outputs |
+| [Methods referee](codex/einstein-revisor-metodos.toml) | Examine designs, overlap, calculations and uncertainty |
+| [Editorial referee](codex/einstein-revisor-editorial.toml) | Read the abstract first and evaluate coherence and journal fit |
+| [Journal editor](codex/einstein-editor-revista.toml) | Resolve objections and record what still needs human review |
 
 The coordinator requests up to four concurrent specialists, subject to client limits and user authorization. Each additional thread consumes model resources. If delegation is unavailable the coordinator works in stages and should disclose that limitation. Parallel AI checks do not constitute independent human review.
 
@@ -47,3 +45,8 @@ The local generator produces a Word document, PDF, Excel workbook, BibTeX, PNG a
 ## Data boundaries
 
 Model interactions follow the client configuration. Public database searches require network access and sometimes credentials. Use de-identified queries. External illustration services remain optional and require separate approval. HTML and reproduction packages embed source data. Inspect before sharing.
+
+
+## Manuscripts
+
+Keep review records separate from the formatted manuscript. The coordinator maps evidence, builds a critical synthesis, requests independent readings where authorized and checks responses against the current draft. Supply a per-request DOCX or use the [built-in layout](../../skills/lestark-scientific-report/references/articulo.md). Any unresolved journal requirements remain explicit. No workflow submits an article to a journal.

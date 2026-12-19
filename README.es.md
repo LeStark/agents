@@ -8,20 +8,20 @@ Agentes especializados para Codex. Cada agente tiene su propia versión, documen
 
 | Agente | Entorno | Especialidad | Versión |
 | --- | --- | --- | --- |
-| [Lestark Einstein](agents/einstein/docs/guia.md) | Codex | Revisión bibliográfica, mapas de evidencia e informes científicos | 3.0.1 |
+| [Lestark Einstein](agents/einstein/docs/guia.md) | Codex | Revisión bibliográfica, mapas de evidencia e informes científicos | 4.0.0 |
 
-### Lestark Einstein
+### Lestark Einstein 4.0.0
 
-**[Descargar instalador para Codex](https://github.com/LeStark/agents/releases/download/einstein-v3.0.1/Instalar-Lestark-Einstein-V3.py)** · [SHA-256](https://github.com/LeStark/agents/releases/download/einstein-v3.0.1/SHA256SUMS) · [Guía de inicio](agents/einstein/docs/guia.md)
+[Instalación y reversión](agents/einstein/docs/guia.md) · [Versiones publicadas](https://github.com/LeStark/agents/releases) · [SHA-256 del instalador de este código](agents/einstein/SHA256SUMS)
 
-```sh
-python Instalar-Lestark-Einstein-V3.py
-python Instalar-Lestark-Einstein-V3.py --comprobar
-```
+**Un coordinador, 11 perfiles y 21 skills.** Einstein separa informes y artículos, compara estudios por preguntas, contrasta el resumen y el abstract y registra las objeciones antes de exportar Word y PDF. Usa una plantilla DOCX por encargo o el formato integrado. Los dictámenes de IA requieren revisión humana.
 
-Recomendado: Python 3.12 de 64 bits. La primera instalación completa descarga las bibliotecas científicas.
-
-**1 coordinador · 8 perfiles de especialistas · 15 skills.** Einstein vincula las publicaciones de un mismo estudio, identifica discrepancias y permite rastrear los resultados hasta su fuente. El ejemplo incluido utiliza datos ficticios.
+~~~sh
+python Instalar-Lestark-Einstein-V4.py --version
+python Instalar-Lestark-Einstein-V4.py
+python Instalar-Lestark-Einstein-V4.py --comprobar
+python Instalar-Lestark-Einstein-V4.py --demo-articulo EinsteinDemo
+~~~
 
 > Usa Lestark Einstein para revisar la evidencia sobre comprensión lectora en papel y pantalla. Delega verificaciones independientes cuando sea útil. Distingue estudios de publicaciones y señala lo que no se pudo verificar.
 
