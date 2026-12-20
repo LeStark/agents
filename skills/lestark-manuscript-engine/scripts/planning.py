@@ -170,6 +170,34 @@ def _coverage(plan, records, omissions):
               'Unaccounted planned evidence: ' + sid)
 
 
+
+def validate_visual(revision, section, record, element):
+    check(isinstance(element, dict) and element.get('tipo') in ('tabla', 'figura'), 'Invalid visual.')
+    ids = element.get('ids')
+    check(isinstance(ids, list) and ids and len(set(ids)) == len(ids) and
+          set(ids) <= set(record['ids']) and set(ids) <= set(section['evidence_ids']),
+          'Visual evidence IDs must belong to the associated paragraph.')
+    label = _text(element.get('referencia'), 'Visual reference is required.')
+    check(label in record.get('texto', ''), 'Visual must be referenced in its paragraph.')
+    source = _text(element.get('fuente'), 'Visual source is required.')
+    check(all(revision['resultados'][next(i for i, row in enumerate(revision['resultados'])
+          if row['id'] == rid)]['publicacion'] in source for rid in ids),
+          'Visual source must identify every publication ID.')
+    if element['tipo'] == 'tabla':
+        check(set(element) == {'tipo','ids','referencia','fuente','titulo','filas'}, 'Invalid table fields.')
+        check(source in _text(element['titulo'], 'Table title required.'), 'Table title must include source.')
+        rows = element['filas']
+        check(isinstance(rows, list) and 1 < len(rows) <= 200 and isinstance(rows[0], list)
+              and 0 < len(rows[0]) <= 20 and all(isinstance(r,list) and len(r)==len(rows[0])
+              and all(isinstance(v,str) for v in r) for r in rows), 'Invalid table rows.')
+    else:
+        check(set(element) == {'tipo','ids','referencia','fuente','leyenda','archivo','sha256'}, 'Invalid figure fields.')
+        import re
+        check(source in _text(element['leyenda'], 'Figure caption required.'), 'Figure caption must include source.')
+        check(isinstance(element['archivo'], str) and re.fullmatch(r'[A-Za-z0-9_-]+\.(png|jpg|jpeg)', element['archivo']), 'Invalid figure path.')
+        check(isinstance(element['sha256'], str) and re.fullmatch(r'[0-9a-f]{64}', element['sha256']), 'Invalid figure checksum.')
+
+
 def compile_draft(revision, plan, writing):
     """Validate a real writer handoff and reuse Einstein's existing manuscript compiler."""
     validate_plan(revision, plan)
@@ -189,7 +217,8 @@ def compile_draft(revision, plan, writing):
         section = sections[sid]
         _text(record.get('texto'), 'Missing authored paragraph.')
         check(not record.get('citas_integradas'), 'Use the automatic citations of the compiler.')
-        check(not record.get('elementos'), 'Draft handoff accepts text only; attach validated visuals later.')
+        for element in record.get('elementos', []):
+            validate_visual(revision, section, record, element)
         check(record.get('comparador') in (None, section['comparator']),
               'Comparator conflicts with the frozen plan.')
         check(record.get('objecion') in (None, section['counterargument']),
@@ -215,6 +244,8 @@ def compile_draft(revision, plan, writing):
     article['editorial']['exclusiones_plan'] = exclusions
     for claim, source in zip(article['editorial']['afirmaciones'], normalized):
         claim['section_id'] = source['section_id']
+        from copy import deepcopy
+        claim['elementos'] = deepcopy(source.get('elementos', []))
     return validate_article(revision, plan, article)
 
 
@@ -248,25 +279,27 @@ def validate_article(revision, plan, article):
             headings.append(index - 1)
         seen.add(sid)
         previous = index
-    # Enforce the compiler's body layout, including abstract prefix. A manually
-    # constructed article cannot bypass the writer adapter with unregistered tables,
-    # figures, headings, or other free-standing blocks.
     body = article['cuerpo']
-    check(isinstance(body, list) and all(isinstance(part, dict) and
-          set(part) == {'tipo', 'texto'} and isinstance(part['texto'], str)
-          and part['texto'].strip() for part in body), 'Invalid article body block.')
+    check(isinstance(body, list), 'Invalid article body block.')
     prefix = body[:headings[0]]
-    labels = [part['tipo'] for part in prefix]
+    labels = [part.get('tipo') for part in prefix]
     check(labels in (['etiqueta', 'resumen'], ['etiqueta', 'etiqueta', 'resumen'],
-                     ['etiqueta', 'resumen', 'claves'],
-                     ['etiqueta', 'etiqueta', 'resumen', 'claves']),
+                     ['etiqueta', 'resumen', 'claves'], ['etiqueta', 'etiqueta', 'resumen', 'claves']),
           'Invalid abstract prefix.')
-    abstract_position = labels.index('resumen')
-    check(prefix[abstract_position - 1]['texto'] == 'Abstract', 'Missing abstract label.')
+    check(prefix[labels.index('resumen') - 1]['texto'] == 'Abstract', 'Missing abstract label.')
     expected_roles = {i: 'h1' for i in headings}
-    expected_roles.update({claim['bloque']: 'texto' for claim in ledger})
+    for claim in ledger:
+        index = claim['bloque']
+        expected_roles[index] = 'texto'
+        visuals = claim.get('elementos', [])
+        check(isinstance(visuals,list), 'Invalid visual ledger.')
+        for offset, element in enumerate(visuals, 1):
+            validate_visual(revision, sections[claim['section_id']], claim, element)
+            visual_index = index + offset
+            check(visual_index < len(body) and body[visual_index] == element, 'Visual differs from its ledger.')
+            expected_roles[visual_index] = element['tipo']
     check(set(expected_roles) == set(range(headings[0], len(body))) and
-          all(body[i]['tipo'] == role for i, role in expected_roles.items()),
+          all(body[i].get('tipo') == role for i, role in expected_roles.items()),
           'Article contains unplanned or unregistered body blocks.')
     _text(article.get('resumen'), 'Missing authored summary.')
     if plan['simulated']:

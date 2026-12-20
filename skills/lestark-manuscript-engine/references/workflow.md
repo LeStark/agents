@@ -36,7 +36,7 @@ python engine.py begin proyecto review
 python engine.py complete proyecto review review.json
 ```
 
-El redactor recibe plan.json y fuentes autorizadas. El JSON de redacción incluye revision_sha256, plan_sha256 (SHA-256 del JSON canónico ordenado, sin sangría y con Unicode sin ASCII escaping, según la función digest), resumen, abstract y apartados. Cada apartado tiene section_id, texto, ids de resultados asignados y tipo (contexto si no hay evidencia). Las omisiones requieren exclusiones_plan con section_id, id y motivo. La versión V5 de este flujo es textual: figuras derivadas se entregan como anexos verificables; la ruta V4 conserva tablas y figuras integradas.
+El redactor recibe plan.json y fuentes autorizadas. El JSON de redacción incluye revision_sha256, plan_sha256 (SHA-256 del JSON canónico ordenado, sin sangría y con Unicode sin ASCII escaping, según la función digest), resumen, abstract y apartados. Cada apartado tiene section_id, texto, ids de resultados asignados y tipo (contexto si no hay evidencia). Las omisiones requieren exclusiones_plan con section_id, id y motivo. Cada párrafo puede incluir elementos de tipo tabla o figura con IDs de resultados de ese párrafo, referencia textual y fuente con IDs de publicación; el título o leyenda debe incluir la fuente. Las tablas aceptan filas rectangulares editables. Las figuras PNG/JPEG requieren archivo local y SHA-256; proporciónalas mediante --assets-root en exportación.
 
 El expediente review.json contiene metodo y estilo, y opcionalmente decisiones. Cada dictamen tiene rol (metodo o estilo), evaluador (identidad real o identificador operativo), modo (subagente, secuencial o humano según lo que ocurrió), manuscrito_sha256, conclusion, objeciones y dos mapas de seis entradas:
 - puntuaciones: problema, metodo, resumen, sintesis, evidencia, consecuencia (0 = ausente/erróneo, 1 = requiere reconstrucción, 2 = explícito/verificable).
@@ -88,3 +88,18 @@ Para PDF, añade --format pdf (requiere LibreOffice y el entorno científico). L
 ## Límites
 
 Este flujo es una máquina de estados local coordinada por Codex, no un daemon ni una cola de tareas de IA que funcione sin sesión. No es una revisión sistemática automática ni sustituye los especialistas y herramientas de búsqueda de V4. Una evaluación exitosa requiere decisión humana antes de una publicación. No se llama a Gemini/OpenAI directamente ni se ejecutan scripts de terceros.
+
+## Diagramas integrados
+
+Genera una figura de cobertura desde resultados congelados con `python diagram.py proyecto/revision.json grafico.png --ids R1 R2 --titulo "Cobertura de estudios"`. El programa devuelve archivo, sha256, IDs y publicaciones; registra estos valores en el elemento figura del párrafo y usa la carpeta de la imagen con `export.py --assets-root`. El diagrama cuenta estudios únicos por tema y no representa efectos. Otros diagramas deben aportarse como PNG/JPEG con su huella y fuentes verificables.
+
+Ejemplo de `elementos` dentro de un párrafo de `apartados` (IDs de demostración; reemplazar con evidencia real). El párrafo debe mencionar «Tabla 1» y «Figura 1» y tener los IDs R1 y R2:
+
+```json
+[
+  {"tipo":"tabla", "ids":["R1","R2"], "referencia":"Tabla 1", "fuente":"P1; P2", "titulo":"Tabla 1. Estudios. Fuente: P1; P2", "filas":[["Estudio","Resultado"],["P1","Dato verificado"],["P2","Dato verificado"]]},
+  {"tipo":"figura", "ids":["R1","R2"], "referencia":"Figura 1", "fuente":"P1; P2", "leyenda":"Figura 1. Cobertura. Fuente: P1; P2", "archivo":"grafico.png", "sha256":"HUELLA_PNG_GENERADA_POR_DIAGRAM_PY"}
+]
+```
+
+Los controles comprueban la relación estructural, no que la interpretación de cada celda sea científicamente correcta. El especialista debe contrastar valores, unidades y descripciones con las fuentes y revisar visualmente todos los documentos.
