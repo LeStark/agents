@@ -180,6 +180,57 @@ class PipelineTests(unittest.TestCase):
         self.assertTrue(all(s['status'] == 'complete' for s in state['stages'].values()))
         self.assertEqual(engine.verify(self.project), state)
 
+    @unittest.skipUnless(importlib.util.find_spec('docx') and importlib.util.find_spec('PIL') and
+                         importlib.util.find_spec('pypdf') and
+                         (shutil.which('libreoffice') or shutil.which('soffice')),
+                         'Office and image runtime required')
+    def test_embedded_tables_and_diagrams_in_word_and_pdf(self):
+        import zipfile
+        from docx import Document
+        from pypdf import PdfReader
+        diagram = load('diagram')
+        asset_dir = self.base / 'assets'
+        asset_dir.mkdir()
+        generated = diagram.create(self.revision, ['R1', 'R2'], asset_dir/'grafico.png', 'Cobertura de estudios')
+        w = deepcopy(self.writing)
+        para = w['apartados'][0]
+        para['texto'] += ' Como se muestra en Tabla 1 y Figura 1.'
+        para['elementos'] = [
+            {'tipo':'tabla', 'ids':['R1','R2'], 'referencia':'Tabla 1',
+             'fuente':'P1; P2', 'titulo':'Tabla 1. Estudios. Fuente: P1; P2',
+             'filas':[['ID','Estudio'],['R1',self.revision['resultados'][0]['estudio']],
+                      ['R2',self.revision['resultados'][1]['estudio']]]},
+            {'tipo':'figura', 'ids':['R1','R2'], 'referencia':'Figura 1', 'fuente':'P1; P2',
+             'leyenda':'Figura 1. Cobertura. Fuente: P1; P2', 'archivo':generated['archivo'],
+             'sha256':generated['sha256']},
+        ]
+        article = planning.compile_draft(self.revision, self.plan, w)
+        self.paper = article
+        self.bundle = self.reviews(article)
+        self.draft_and_review()
+        self.complete('refine', {'manuscript': article, 'review_bundle': self.bundle})
+        final = self.validation(article, self.bundle)
+        self.assertEqual(final['status'], 'pass', final['blockers'])
+        self.complete('validate', final)
+        export = load('export')
+        output = self.base/'visual-output'
+        export.export_bundle(self.revision, article, final, output, formats=('docx','pdf','latex'), assets_root=asset_dir)
+        doc = Document(output/'Articulo.docx')
+        self.assertTrue(any('Estudio' in cell.text for table in doc.tables for row in table.rows for cell in row.cells))
+        with zipfile.ZipFile(output/'Articulo.docx') as z:
+            self.assertTrue(any(n.startswith('word/media/') for n in z.namelist()))
+        extracted = ' '.join(p.extract_text() for p in PdfReader(output/'Articulo.pdf').pages)
+        self.assertIn('Tabla 1', extracted)
+        self.assertIn('Figura 1', extracted)
+        engine.begin(self.project, 'export')
+        engine.complete(self.project, 'export', output/'export.json')
+        engine.verify(self.project)
+        bad = deepcopy(article)
+        visual = next(x for x in bad['cuerpo'] if x['tipo']=='tabla')
+        visual['filas'][1][1] = 'invented'
+        with self.assertRaises(ValueError):
+            planning.validate_article(self.revision,self.plan,bad)
+
     def test_completed_export_and_tamper(self):
         self.draft_and_review()
         self.complete('refine', {'manuscript': self.paper, 'review_bundle': self.bundle})

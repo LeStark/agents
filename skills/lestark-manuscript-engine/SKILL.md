@@ -17,3 +17,5 @@ description: Gestiona proyectos de manuscritos científicos retomables, con evid
 Los cinco scripts bajo `scripts/` admiten `--help`; consulta sus opciones exactas. La guía de comandos y contratos debe mantenerse sincronizada con sus pruebas.
 
 Lee [references/workflow.md](references/workflow.md) antes de crear un proyecto: incluye comandos, esquema de entregas, reintentos, dictámenes, comparación ciega y formatos.
+
+Incluye tablas y diagramas dentro del manuscrito cuando aporten a la síntesis. Cada elemento requiere título, fuente, IDs de resultados y una referencia en el párrafo correspondiente. Genera diagramas de cobertura con scripts/diagram.py; revisa cifras y legibilidad en Word y PDF. Lee references/workflow.md para el contrato.

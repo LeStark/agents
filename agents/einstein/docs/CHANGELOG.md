@@ -1,6 +1,10 @@
 # Einstein releases
 
-## 5.0.0 · Candidate
+## 5.0.1 · Candidate
+
+Adds evidence-linked embedded tables and diagrams to manuscripts.
+
+## 5.0.0
 
 Adds the local manuscript engine with durable stage checkpoints, evidence-bound planning, iterative version review, citation coverage and a controlled LaTeX source export. Retains the V4 roles, rendering and evidence workflow; upgrades recognized V4 files. No new external model service or runtime dependency. A release remains a separate maintainer decision.
 

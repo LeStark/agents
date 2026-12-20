@@ -464,6 +464,10 @@ def verify_bundle(bundle_dir, article, validation, revision=None):
         meta = json.loads(file_in(root, 'formato.json').read_text('utf-8'))
         expected_text = article_paragraphs(article, meta)
         verify_docx(file_in(root, 'Articulo.docx'), expected_text)
+        if assets:
+            with ZipFile(file_in(root, 'Articulo.docx')) as word:
+                embedded = {sha256(word.read(n)).hexdigest() for n in word.namelist() if n.startswith('word/media/')}
+            require(set(asset_hashes.values()) <= embedded, 'Word is missing a validated figure.')
         require(meta.get('entrada_sha256') == sha256(json_bytes(article)).hexdigest()
                 and meta.get('revision_sha256') == revision_hash, 'Word metadata input differs.')
         for name, key in [('Highlights.docx', 'highlights'), ('Author Statement.docx', 'contribuciones')]:
@@ -474,6 +478,10 @@ def verify_bundle(bundle_dir, article, validation, revision=None):
         if 'pdf' in formats:
             expected.add('Articulo.pdf')
             verify_pdf(file_in(root, 'Articulo.pdf'), expected_text, meta['conteos']['paginas_pdf'])
+            if assets:
+                import pymupdf
+                with pymupdf.open(file_in(root, 'Articulo.pdf')) as document:
+                    require(sum(len(page.get_images()) for page in document) >= len(assets), 'PDF is missing figures.')
         office_files = {name for name in expected if name.endswith(('.docx', '.pdf'))}
         require(meta.get('salidas') == {name: sha256(file_in(root, name).read_bytes()).hexdigest()
                                        for name in office_files},
