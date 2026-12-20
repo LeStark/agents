@@ -45,8 +45,40 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  latex-integration:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Install TeX and PDF dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bubblewrap texlive-latex-base texlive-latex-recommended texlive-fonts-recommended
+          python -m pip install Pillow pypdf
+      - name: Compile and inspect the synthetic manuscript in the production sandbox
+        env:
+          PYTHONPATH: tests
+        run: |
+          python - <<'PY'
+          import sys
+          import unittest
+          names = [
+              'test_latex_pipeline.LatexPipelineTests.test_generated_figures_tables_and_citations_compile_synthetic_fixture',
+              'test_latex_pipeline.LatexPipelineTests.test_real_sandbox_when_available',
+          ]
+          suite = unittest.defaultTestLoader.loadTestsFromNames(names)
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          if not result.wasSuccessful() or result.skipped or result.testsRun != len(names):
+              sys.exit('LaTeX integration requires both tests to run without skips')
+          PY
+
   release:
-    needs: verify
+    needs: [verify, latex-integration]
     if: >-
       github.repository == 'LeStark/agents' &&
       github.ref == 'refs/heads/main' &&

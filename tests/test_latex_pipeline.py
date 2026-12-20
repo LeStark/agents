@@ -119,10 +119,10 @@ class LatexPipelineTests(unittest.TestCase):
         paragraph['texto'] += ' See Table 1 and Figure 1.'
         paragraph['elementos'] = [
             {'tipo':'tabla', 'ids':['R1','R2'], 'referencia':'Table 1',
-             'fuente':'P1; P2', 'titulo':'Table 1. Studies. Source: P1; P2',
+             'fuente':'P1; P2', 'titulo':'Table 1. Digestión anaerobia. Source: P1; P2',
              'filas':[['Identifier','Study'],['R1','Example study'],['R2','Example study']]},
             {'tipo':'figura', 'ids':['R1','R2'], 'referencia':'Figure 1', 'fuente':'P1; P2',
-             'leyenda':'Figure 1. Coverage. Source: P1; P2', 'archivo':figure['archivo'],
+             'leyenda':'Figure 1. Cobertura de digestión anaerobia. Source: P1; P2', 'archivo':figure['archivo'],
              'sha256':figure['sha256']}]
         self.f.paper = e2e.planning.compile_draft(self.f.revision, self.f.plan, writing)
         self.f.bundle = self.f.reviews(self.f.paper)
@@ -179,10 +179,10 @@ class LatexPipelineTests(unittest.TestCase):
         paragraph['texto'] += ' Table 1 and Figure 1.'
         paragraph['elementos'] = [
             {'tipo':'tabla', 'ids':['R1','R2'], 'referencia':'Table 1',
-             'fuente':'P1; P2', 'titulo':'Table 1. Studies. Source: P1; P2',
+             'fuente':'P1; P2', 'titulo':'Table 1. Digestión anaerobia. Source: P1; P2',
              'filas':[['Identifier','Study'],['R1','Example study'],['R2','Example study']]},
             {'tipo':'figura', 'ids':['R1','R2'], 'referencia':'Figure 1', 'fuente':'P1; P2',
-             'leyenda':'Figure 1. Coverage. Source: P1; P2', 'archivo':figure['archivo'],
+             'leyenda':'Figure 1. Cobertura de digestión anaerobia. Source: P1; P2', 'archivo':figure['archivo'],
              'sha256':figure['sha256']}]
         self.f.paper = e2e.planning.compile_draft(self.f.revision, self.f.plan, writing)
         self.f.bundle = self.f.reviews(self.f.paper)
@@ -215,12 +215,31 @@ class LatexPipelineTests(unittest.TestCase):
                                stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         if probe.returncode:
             self.skipTest('Bubblewrap network isolation is blocked by this executor')
+        if importlib.util.find_spec('PIL') is None:
+            self.skipTest('Pillow unavailable for figure generation')
+        diagram = load('latex_sandbox_diagram', SCRIPTS / 'diagram.py')
+        assets = self.f.base / 'sandbox-assets'
+        assets.mkdir()
+        figure = diagram.create(self.f.revision, ['R1', 'R2'], assets / 'graphic.png', 'Study coverage')
+        writing = deepcopy(self.f.writing)
+        paragraph = writing['apartados'][0]
+        paragraph['texto'] += ' Table 1 and Figure 1.'
+        paragraph['elementos'] = [
+            {'tipo': 'tabla', 'ids': ['R1', 'R2'], 'referencia': 'Table 1',
+             'fuente': 'P1; P2', 'titulo': 'Table 1. Digestión anaerobia. Source: P1; P2',
+             'filas': [['Identifier', 'Study'], ['R1', 'Example study'], ['R2', 'Example study']]},
+            {'tipo': 'figura', 'ids': ['R1', 'R2'], 'referencia': 'Figure 1',
+             'fuente': 'P1; P2', 'leyenda': 'Figure 1. Cobertura de digestión anaerobia. Source: P1; P2',
+             'archivo': figure['archivo'], 'sha256': figure['sha256']}]
+        self.f.paper = e2e.planning.compile_draft(self.f.revision, self.f.plan, writing)
+        self.f.bundle = self.f.reviews(self.f.paper)
         self.ready()
-        pipeline.prepare(self.f.project, self.out)
+        pipeline.prepare(self.f.project, self.out, assets)
         output = self.f.base / 'result.pdf'
         result = pipeline.compile_sandbox(self.out, output)
         self.assertTrue(output.read_bytes().startswith(b'%PDF-'))
         self.assertEqual(result['sandbox'], 'bubblewrap-linux')
+        self.assertGreater(pipeline._verify_pdf(output, self.f.paper), 0)
 
 
 if __name__ == '__main__':
