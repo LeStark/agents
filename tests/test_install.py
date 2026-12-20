@@ -47,8 +47,41 @@ class InstallerTests(unittest.TestCase):
     def test_deterministic_build(self):
         self.assertEqual(self.data, build())
 
+    def test_banner_color_and_terminal_fallbacks(self):
+        class Terminal(io.StringIO):
+            def __init__(self, encoding, tty):
+                super().__init__()
+                self._encoding = encoding
+                self.tty = tty
+
+            @property
+            def encoding(self):
+                return self._encoding
+
+            def isatty(self):
+                return self.tty
+
+        banner = self.m['print_install_banner']
+        plain = Terminal('utf-8', False)
+        banner(plain)
+        self.assertIn('╭━━━━━━━━━╮', plain.getvalue())
+        self.assertNotIn('\x1b[', plain.getvalue())
+        legacy = Terminal('ascii', False)
+        banner(legacy)
+        legacy.getvalue().encode('ascii')
+        self.assertIn('Innovation Lab', legacy.getvalue())
+        with patch.dict(os.environ, {'TERM': 'xterm'}, clear=True), patch('os.name', 'posix'):
+            colored = Terminal('utf-8', True)
+            banner(colored)
+            self.assertIn('\x1b[96m', colored.getvalue())
+            self.assertIn('\x1b[0m', colored.getvalue())
+        with patch.dict(os.environ, {'NO_COLOR': '1', 'TERM': 'xterm'}, clear=True):
+            no_color = Terminal('utf-8', True)
+            banner(no_color)
+            self.assertNotIn('\x1b[', no_color.getvalue())
+
     def test_clean_install_and_repeat(self):
-        self.offline()
+        self.assertIn('Innovation Lab', self.offline())
         self.offline()
         self.assertEqual(len(list(self.skills.glob('*/SKILL.md'))), len(self.m['SKILLS']))
         self.assertEqual(len(list(self.agent.parent.glob('*.toml'))), 1 + len(self.m['PROFILES']))
