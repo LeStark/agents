@@ -1,5 +1,9 @@
 # Einstein releases
 
+## 5.1.0 · Candidate
+
+Adds reproducible scientific visual plans, evidence tables, graphics and optional sandboxed LaTeX preparation.
+
 ## 5.0.1 · Candidate
 
 Adds evidence-linked embedded tables and diagrams to manuscripts.

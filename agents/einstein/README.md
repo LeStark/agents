@@ -1,16 +1,16 @@
-# Lestark Einstein 5.0.1 (candidate)
+# Lestark Einstein 5.1.0 (candidate)
 
 [Guía en español](docs/guia.md) · [Manifest](agent.json) · [Source inventory](sources.lock.json) · [Evaluation](docs/evaluation.md)
 
 ## Install
 
-Get Instalar-Lestark-Einstein-V5.0.1.py and SHA256SUMS from the same verified delivery. See [releases](https://github.com/LeStark/agents/releases) or [build this revision](../../docs/releasing.md) if the new tag has not been published. Compare the file hash with the expected checksum before executing it. Use 64-bit Python 3.12 and a regular user account. Install LibreOffice separately for article PDF conversion.
+Get Instalar-Lestark-Einstein-V5.1.0.py and SHA256SUMS from the same verified delivery. See [releases](https://github.com/LeStark/agents/releases) or [build this revision](../../docs/releasing.md) if the new tag has not been published. Compare the file hash with the expected checksum before executing it. Use 64-bit Python 3.12 and a regular user account. Install LibreOffice separately for article PDF conversion.
 
 ~~~sh
-python Instalar-Lestark-Einstein-V5.0.1.py --version
-python Instalar-Lestark-Einstein-V5.0.1.py
-python Instalar-Lestark-Einstein-V5.0.1.py --comprobar
-python Instalar-Lestark-Einstein-V5.0.1.py --demo-articulo ArticleDemo
+python Instalar-Lestark-Einstein-V5.1.0.py --version
+python Instalar-Lestark-Einstein-V5.1.0.py
+python Instalar-Lestark-Einstein-V5.1.0.py --comprobar
+python Instalar-Lestark-Einstein-V5.1.0.py --demo-articulo ArticleDemo
 ~~~
 
 The first full install downloads dependencies. Use --sin-internet to skip package installation when the scientific environment is already available. --demo runs the original sample report. --demo-articulo demonstrates the local editorial path with fictional data, a deliberately incomplete review and a Word file. Start a new Codex conversation after installing.

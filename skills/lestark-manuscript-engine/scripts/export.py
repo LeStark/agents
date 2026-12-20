@@ -134,6 +134,21 @@ def expected_asset_hashes(article):
     return result
 
 
+def verify_generated_assets(revision, article, raw_assets):
+    """Re-render tagged scientific figures; regular author figures remain supported."""
+    tagged = [b for b in article['cuerpo'] if isinstance(b, dict) and
+              b.get('tipo') == 'figura' and b.get('scientific') is not None]
+    if not tagged:
+        return
+    require(revision is not None, 'Frozen evidence required to verify generated figures.')
+    helper = _runtime_paths().load(__file__, 'lestark-manuscript-engine',
+                                  'scientific_figures.py', '_einstein_scientific_visuals')
+    for block in tagged:
+        provenance = block['scientific']
+        require(provenance['revision_sha256'] == digest(revision), 'Stale figure evidence.')
+        helper.verify_generated(revision, provenance['spec'], raw_assets[block['archivo']])
+
+
 def image_bytes(path):
     require(path.stat().st_size <= MAX_ASSET, 'Figure exceeds the size limit.')
     raw = path.read_bytes()
@@ -459,6 +474,7 @@ def verify_bundle(bundle_dir, article, validation, revision=None):
     for source, name in assets.items():
         raw = image_bytes(file_in(root, name))
         require(sha256(raw).hexdigest() == asset_hashes[source], 'Figure digest differs from manuscript.')
+    verify_generated_assets(revision, article, {source:file_in(root, name).read_bytes() for source,name in assets.items()})
     if 'docx' in formats:
         expected.update({'Articulo.docx', 'formato.json'})
         meta = json.loads(file_in(root, 'formato.json').read_text('utf-8'))
@@ -543,6 +559,7 @@ def export_bundle(revision, article, validation, output, *, formats=('latex',),
             'Existing figure blocks require authorized --assets-root.')
     raw_assets = {name: image_bytes(file_in(Path(assets_root), name)) for name in assets}
     hashes = expected_asset_hashes(article)
+    verify_generated_assets(revision, article, raw_assets)
     require(all(sha256(raw).hexdigest() == hashes[name] for name, raw in raw_assets.items()),
             'Figure digest differs from validated manuscript.')
     require(template is None or 'docx' in formats, 'A template requires DOCX/PDF output.')

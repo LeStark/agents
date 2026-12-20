@@ -180,18 +180,40 @@ def validate_visual(revision, section, record, element):
     label = _text(element.get('referencia'), 'Visual reference is required.')
     check(label in record.get('texto', ''), 'Visual must be referenced in its paragraph.')
     source = _text(element.get('fuente'), 'Visual source is required.')
-    check(all(revision['resultados'][next(i for i, row in enumerate(revision['resultados'])
-          if row['id'] == rid)]['publicacion'] in source for rid in ids),
-          'Visual source must identify every publication ID.')
+    import re
+    scientific = element.get('scientific')
+    if scientific is not None and element['tipo'] == 'figura':
+        check(isinstance(scientific, dict) and set(scientific) == {'spec', 'revision_sha256'} and
+              scientific['revision_sha256'] == digest(revision), 'Invalid scientific figure provenance.')
+        figure = _runtime_paths().load(__file__, 'lestark-manuscript-engine', 'scientific_figures.py',
+                                       '_einstein_scientific_figures')
+        spec = scientific['spec']
+        figure.prepare(revision, spec)
+        check(spec.get('ids') == ids and spec.get('referencia') == label and
+              spec.get('leyenda') == element.get('leyenda') and
+              element.get('archivo') == spec.get('id', '') + '.png',
+              'Scientific figure spec does not match visual.')
+        expected = ('Registro de cribado' if spec['kind'] == 'prisma' else
+                    '; '.join(sorted({row['publicacion'] for row in revision['resultados'] if row['id'] in ids})))
+        check(source == expected, 'Scientific figure source mismatch.')
+    else:
+        publications = {row['publicacion'] for row in revision['resultados'] if row['id'] in ids}
+        check(all(re.search(r'(?<![\w-])' + re.escape(pid) + r'(?![\w-])', source)
+                  for pid in publications), 'Visual source must identify every publication ID.')
+        if scientific is not None:
+            check(element['tipo'] == 'tabla', 'Invalid scientific provenance.')
+            helper = _runtime_paths().load(__file__, 'lestark-manuscript-engine', 'scientific_tables.py', '_einstein_scientific_tables')
+            check(helper.verify_embedded(revision, element), 'Invalid scientific table.')
+    base_fields = set(element) - {'scientific'}
     if element['tipo'] == 'tabla':
-        check(set(element) == {'tipo','ids','referencia','fuente','titulo','filas'}, 'Invalid table fields.')
+        check(base_fields == {'tipo','ids','referencia','fuente','titulo','filas'}, 'Invalid table fields.')
         check(source in _text(element['titulo'], 'Table title required.'), 'Table title must include source.')
         rows = element['filas']
         check(isinstance(rows, list) and 1 < len(rows) <= 200 and isinstance(rows[0], list)
               and 0 < len(rows[0]) <= 20 and all(isinstance(r,list) and len(r)==len(rows[0])
               and all(isinstance(v,str) for v in r) for r in rows), 'Invalid table rows.')
     else:
-        check(set(element) == {'tipo','ids','referencia','fuente','leyenda','archivo','sha256'}, 'Invalid figure fields.')
+        check(base_fields == {'tipo','ids','referencia','fuente','leyenda','archivo','sha256'}, 'Invalid figure fields.')
         import re
         check(source in _text(element['leyenda'], 'Figure caption required.'), 'Figure caption must include source.')
         check(isinstance(element['archivo'], str) and re.fullmatch(r'[A-Za-z0-9_-]+\.(png|jpg|jpeg)', element['archivo']), 'Invalid figure path.')

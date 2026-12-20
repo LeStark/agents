@@ -19,3 +19,7 @@ Los cinco scripts bajo `scripts/` admiten `--help`; consulta sus opciones exacta
 Lee [references/workflow.md](references/workflow.md) antes de crear un proyecto: incluye comandos, esquema de entregas, reintentos, dictámenes, comparación ciega y formatos.
 
 Incluye tablas y diagramas dentro del manuscrito cuando aporten a la síntesis. Cada elemento requiere título, fuente, IDs de resultados y una referencia en el párrafo correspondiente. Genera diagramas de cobertura con scripts/diagram.py; revisa cifras y legibilidad en Word y PDF. Lee references/workflow.md para el contrato.
+
+## V5.1 · Plan y visualización reproducible
+
+Para un artículo completo crea un plan visual con `scripts/visual_plan.py propose`; revisa y marca como `aprobada` cada propuesta que responda una pregunta del artículo. Usa `scripts/visual_workflow.py` para generar tablas editables desde la matriz y figuras con sus datos, código y huellas. Pasa los bloques y referencias al redactor, conserva las carpetas de assets y después ejecuta las validaciones editoriales normales. No simules aprobación humana ni certificados de exactitud: el coordinador puede seleccionar y justificar autónomamente las propuestas coherentes con el encargo. Revisa valores y fuente original. Para LaTeX usa `scripts/latex_pipeline.py` solo tras el checkpoint validado; compila solo con el sandbox soportado, deja archivos fuente y limitación si no está disponible. Conserva PNG validado al no poder demostrar equivalencia del PDF vectorial. Consulta el contrato detallado en references/workflow.md.

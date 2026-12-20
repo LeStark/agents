@@ -3,13 +3,13 @@
 """Lestark Einstein V5 para Codex · https://github.com/LeStark/agents
 Instalador generado desde fuentes. El contenido se verifica antes de instalar.
 Uso en Windows, macOS o Linux con Python 3.12 o 3.13 recomendado.
-  python Instalar-Lestark-Einstein-V5.0.1.py                 Instalar o comprobar de nuevo
-  python Instalar-Lestark-Einstein-V5.0.1.py --sin-internet Solo agente, skills y perfiles
-  python Instalar-Lestark-Einstein-V5.0.1.py --comprobar    Diagnóstico sin cambios
-  python Instalar-Lestark-Einstein-V5.0.1.py --revertir     Restaurar archivos anteriores
-  python Instalar-Lestark-Einstein-V5.0.1.py --buscar-actualizaciones  Consultar GitHub
-  python Instalar-Lestark-Einstein-V5.0.1.py --demo Carpeta  Probar con datos ficticios
-  python Instalar-Lestark-Einstein-V5.0.1.py --iniciar      Nueva investigación en Codex CLI
+  python Instalar-Lestark-Einstein-V5.1.0.py                 Instalar o comprobar de nuevo
+  python Instalar-Lestark-Einstein-V5.1.0.py --sin-internet Solo agente, skills y perfiles
+  python Instalar-Lestark-Einstein-V5.1.0.py --comprobar    Diagnóstico sin cambios
+  python Instalar-Lestark-Einstein-V5.1.0.py --revertir     Restaurar archivos anteriores
+  python Instalar-Lestark-Einstein-V5.1.0.py --buscar-actualizaciones  Consultar GitHub
+  python Instalar-Lestark-Einstein-V5.1.0.py --demo Carpeta  Probar con datos ficticios
+  python Instalar-Lestark-Einstein-V5.1.0.py --iniciar      Nueva investigación en Codex CLI
 
 Las instrucciones, referencias y scripts se incluyen en el archivo. El modo normal
 usa pip en un entorno aislado del usuario para descargar dependencias de PyPI.
@@ -43,6 +43,8 @@ KNOWN["747b49ba9a480c0a16800d52011086120001a48b26eddb60209c5efe9ffe5af7"]="v3-hu
 KNOWN["e9de56fc4810a91f60a462a35bbfa376d2830e503fabd47598bc59bfc555fb77"]="4.0.0"
 KNOWN["9d34efde91a7f5f6721ba64a2071b260b5b804559fcb3b38ccb736922ce8dd08"]="5.0.0"
 V5_FILES = {'lestark-manuscript-engine/scripts/planning.py': 'cd52c2cb446dfb3790d17fbf7c4469a2ff53a0d665e646d9b21956aecc2882cb', 'lestark-manuscript-engine/scripts/export.py': 'ff252defbf9830173a83d11a3a3ef7c811b3cdcd27ebf821568537b943361814', 'lestark-manuscript-engine/SKILL.md': 'c673b9e86d86b4a52f63fd7c28294f807670e19ccb1ad6b99c309242b2995dc3', 'lestark-manuscript-engine/references/workflow.md': 'b28fa4c667b73d8e3668016937eb6c549c679b77b2f687117ee5b26e4147724c'}
+KNOWN["2767ff6081d05ec4e02cdd4bfd4ca73d32d0072a635eb4cf3441e0078550c183"]="5.1.0"
+V501_FILES = {'lestark-manuscript-engine/SKILL.md': 'c7fd9da6dc4ff7238f1c3a8ae68ec6a11d48aa0fbeceb287f2524bebc89300fd', 'lestark-manuscript-engine/references/workflow.md': '239ebb7a48c63752ab0aed5a69784abde9667b877d6ed34a081881ff7d3f2c2f', 'lestark-manuscript-engine/scripts/diagram.py': '305caa4c8a7825e825c8b92e9f53e2b8b81854c154ea0ae165e1489e04ba35e6', 'lestark-manuscript-engine/scripts/engine.py': '7573e953ad02ff12b4de072e394e83b3c84ce7a33d07a335927bd2a584b8bbf8', 'lestark-manuscript-engine/scripts/evaluation.py': '167e39c2680c4c3b75e6daf8b1b6f232066b6fac25c182811e2cb62d419687ed', 'lestark-manuscript-engine/scripts/export.py': 'ee36e7f7c6aadfeed2039a8be6a4d81b15ecedb049ce3e71c4a86e0ff9afec8d', 'lestark-manuscript-engine/scripts/planning.py': '44c28549cf1c37b4658148a8bf69f423d814ae56f01ef2e4b8d3dc8b346f4907', 'lestark-manuscript-engine/scripts/refinement.py': 'c9d09c38d89340e97c8699c235f5eb47816beeced8719c250fc500d1d54593f6', 'lestark-manuscript-engine/scripts/runtime_paths.py': '6eae224d236bdf49ff49afc96ea9cf5a9d4316d004ec372066f6821bad004edb'}
 V3_FILES = {
     "lestark-evidence-mapping/scripts/crear.py": "a5141d53e79e6bc6ac4bc0115302b3ceb87382114a2174a7651150db74ac1fb8",
     "lestark-research-dashboard/scripts/crear.py": "76649947a43c6bc51eb31d9543410920b86e36aee1934f8105db4ce2450a2dd4",
@@ -209,7 +211,7 @@ def recognized(key, previous):
     if key == "agent.toml":
         return sha(previous) in KNOWN
     return (key.startswith(("user/", "legacy/")) and
-            sha(previous) in (V3_FILES.get(key.split("/", 1)[1]), V5_FILES.get(key.split("/", 1)[1])))
+            sha(previous) in (V3_FILES.get(key.split("/", 1)[1]), V5_FILES.get(key.split("/", 1)[1]), V501_FILES.get(key.split("/", 1)[1])))
 
 
 def plan(agent, groups, team):
@@ -251,7 +253,7 @@ def plan(agent, groups, team):
             for rel in resources:
                 key = prefix + skill + "/" + rel.as_posix()
                 if (destinations and not (root / rel).exists()
-                        and not (skill == "lestark-manuscript-engine" and rel.as_posix() == "scripts/diagram.py")
+                        and not (skill == "lestark-manuscript-engine" and rel.as_posix() in ("scripts/diagram.py", "scripts/visual_plan.py", "scripts/scientific_tables.py", "scripts/scientific_figures.py", "scripts/latex_pipeline.py", "scripts/visual_workflow.py"))
                         and not rel.name.startswith("LICENSE-")
                         and not (skill == "lestark-scientific-report" and rel.as_posix() in ARTICLE_FILES)
                         and not (skill == "venue-templates" and rel.as_posix() == "assets/elsarticle.zip")):
