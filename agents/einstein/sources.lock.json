@@ -150,7 +150,7 @@
     "lestark-manuscript-engine/scripts/engine.py": "7573e953ad02ff12b4de072e394e83b3c84ce7a33d07a335927bd2a584b8bbf8",
     "lestark-manuscript-engine/scripts/evaluation.py": "167e39c2680c4c3b75e6daf8b1b6f232066b6fac25c182811e2cb62d419687ed",
     "lestark-manuscript-engine/scripts/export.py": "2e0ba362cff226b56981aab0301ab89d3ce7a062e360efebd3e9b34b44b60f32",
-    "lestark-manuscript-engine/scripts/latex_pipeline.py": "4aa7c35c90d3e1e58f72ba1fc74309716c8465a47b623f3ac18183ca1989b17d",
+    "lestark-manuscript-engine/scripts/latex_pipeline.py": "c07462565f3c57063b8be1c2e0d9229f8e42152159b3ae2c24195c82ff58eadf",
     "lestark-manuscript-engine/scripts/planning.py": "45f0ff3b5ea8fad1352e3cc24368c38e899bf860d4e1f4e3e24fe7bbc0d01fb7",
     "lestark-manuscript-engine/scripts/refinement.py": "c9d09c38d89340e97c8699c235f5eb47816beeced8719c250fc500d1d54593f6",
     "lestark-manuscript-engine/scripts/runtime_paths.py": "6eae224d236bdf49ff49afc96ea9cf5a9d4316d004ec372066f6821bad004edb",

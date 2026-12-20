@@ -181,51 +181,70 @@ def _verify_pdf(pdf_path, article):
         raise ValueError('Empty or encrypted PDF.')
     def normalized(value):
         value = unicodedata.normalize('NFKD', str(value)).casefold()
-        return ''.join(c for c in value if c.isalnum())
+        value = value.translate(str.maketrans({'−': '-', '–': '-', '—': '-'}))
+        # Preserve punctuation that carries quantitative meaning, while
+        # tolerating line wraps, typographic punctuation and word hyphenation.
+        value = re.sub(r'(?<=\d)\s+(?=\d)', '§', value)
+        chars = []
+        for i, char in enumerate(value):
+            if char.isalnum() or char == '§':
+                chars.append(char)
+            elif char in '.,' and i and i+1 < len(value) and value[i-1].isdigit() and value[i+1].isdigit():
+                chars.append(char)
+            elif char in '+-<>≤≥=' and re.match(r'\s*\d', value[i+1:]):
+                chars.append(char)
+            elif char == '%' and re.search(r'\d\s*$', value[:i]):
+                chars.append(char)
+        return ''.join(chars)
+
     pages = [page.extract_text() or '' for page in reader.pages]
     content = normalized(' '.join(pages))
-    # PDF reading order can put a floating figure/table and page numbers in the
-    # middle of a paragraph. Remove only complete, known float contents from a
-    # second copy used for matching; validate each caption and cell separately
-    # against the original extraction below.
-    cleaned = normalized(' '.join(re.sub(r'(?m)^\s*\d+\s*$', '', page)
-                                  for page in pages))
-    for block in article.get('cuerpo', []):
-        if not isinstance(block, dict):
-            continue
-        kind = block.get('tipo')
-        if kind == 'figura':
-            body = normalized(block['leyenda'])
-            prefix = r'(?:figure\d+)?'
-        elif kind == 'tabla':
-            body = normalized(block['titulo']) + ''.join(
-                normalized(cell) for row in block['filas'] for cell in row)
-            prefix = r'(?:table\d+)?'
-        else:
-            continue
-        if body:
-            cleaned = re.sub(prefix + re.escape(body), '', cleaned, count=1)
     if not content:
         raise ValueError('PDF has no readable text.')
-    expected = [article.get('titulo'), article.get('resumen')]
+    # Only a terminal line equal to the actual page number is a candidate
+    # footer; an internal line of digits could instead be a table cell.
+    no_footers = []
+    for number, page in enumerate(pages, 1):
+        no_footers.append(re.sub(r'(?:^|\n)[ \t]*' + str(number) + r'[ \t]*(?:\n[ \t]*)*\Z',
+                                 '', page))
+    without_footers = normalized(' '.join(no_footers))
+    cleaned = without_footers
     figures = 0
+    expected = [article.get(key) for key in
+                ('titulo', 'autores', 'afiliaciones', 'resumen', 'contribuciones')]
+    expected.extend(article.get('claves') or [])
+    expected.extend(article.get('highlights') or [])
+    expected.extend(article.get('referencias') or [])
     for block in article.get('cuerpo', []):
         if isinstance(block, str):
             expected.append(block)
-        elif block.get('tipo') == 'tabla':
-            expected.append(block['titulo'])
-            expected.extend(cell for row in block['filas'] for cell in row if str(cell).strip())
-        elif block.get('tipo') == 'figura':
+            continue
+        kind = block.get('tipo')
+        if kind == 'figura':
             figures += 1
-            expected.append(block['leyenda'])
+            body = normalized(block['leyenda'])
+            prefix = r'(?:figure\d+)?'
+        elif kind == 'tabla':
+            # The emitted non-breaking tabular has a single, ordered caption
+            # and row-major body. Checking the complete sequence (rather than
+            # each cell anywhere in the PDF) catches short or swapped values.
+            body = normalized(' '.join([str(block['titulo'])] + [
+                str(cell) for row in block['filas'] for cell in row
+                if cell is not None and str(cell).strip()]))
+            prefix = r'(?:table\d+)?'
         else:
             expected.append(block.get('texto'))
-    expected.extend(article.get('referencias', []))
+            continue
+        if not body or (body not in content and body not in without_footers):
+            raise ValueError('PDF text or table differs from validated manuscript.')
+        # Remove known floats only for matching paragraphs interrupted by
+        # float placement. Captions and tables were checked before removal.
+        cleaned = re.sub(prefix + re.escape(body), '', cleaned, count=1)
     for value in expected:
         if value is None:
             continue
         probe = normalized(value)
-        if len(probe) >= 3 and probe not in content and probe not in cleaned:
+        if probe and probe not in content and probe not in without_footers and probe not in cleaned:
             raise ValueError('PDF text or table differs from validated manuscript.')
     if figures and sum(len(page.images) for page in reader.pages) < figures:
         raise ValueError('Compiled PDF is missing figure images.')
