@@ -200,6 +200,14 @@ class LatexPipelineTests(unittest.TestCase):
     def test_real_sandbox_when_available(self):
         if sys.platform != 'linux' or not __import__('shutil').which('bwrap'):
             self.skipTest('Linux bubblewrap unavailable')
+        if not Path('/usr/bin/pdflatex').is_file() or not __import__('shutil').which('kpsewhich'):
+            self.skipTest('Sandbox TeX compiler unavailable')
+        if importlib.util.find_spec('pypdf') is None:
+            self.skipTest('pypdf unavailable for PDF verification')
+        for resource in ('pdflatex.fmt', 'article.cls'):
+            check = subprocess.run(['kpsewhich', resource], capture_output=True)
+            if check.returncode or not check.stdout.strip():
+                self.skipTest('Sandbox TeX distribution incomplete')
         # An externally restricted executor may forbid network namespaces.
         probe = subprocess.run(['bwrap', '--unshare-all', '--ro-bind', '/usr', '/usr',
                                 '--ro-bind', '/lib', '/lib', '--ro-bind', '/lib64', '/lib64',
