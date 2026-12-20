@@ -2,7 +2,7 @@
   "source_installer_sha256": "e90b95fd26453a5b3bc399f5c9c177ccbd54655063820a91810f6b84ea606852",
   "original_payload_sha256": "7a8d9d015df80e8b5ab7836bbf9b814ff818bc89223358e6f80f8fdc18e3daf1",
   "files": {
-    "agent.toml": "301b0b3faf6a11d8e573feecb02a739345833efd978e5cd154b62dee7c42254e",
+    "agent.toml": "714da744ecf9db6a388cb2f080e87828c87444b106e27d1f24684b4cd9e28c7f",
     "citation-management/LICENSE-K-Dense.md": "b4aaf6015fc7df7a9db467bf370633c7ab06d05dfb1545e1d128441df6ab2774",
     "citation-management/SKILL.md": "b34820f347ef80be90319dd55335f3e4308ada25de78e8606695d345defe948c",
     "citation-management/assets/bibtex_template.bib": "08e21647fa68cad1aa1658264798c7d24775ba89bfbd2723ea6bfe4b562e2be1",

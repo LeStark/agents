@@ -21,7 +21,7 @@ class EinsteinSourceTests(unittest.TestCase):
         manifest = json.loads((AGENT / 'agent.json').read_bytes())
         instructions = tomllib.loads(self.files['agent.toml'].decode())['developer_instructions']
         self.assertEqual(len(manifest['skills']), 22)
-        self.assertEqual(manifest['version'], '5.1.0')
+        self.assertEqual(manifest['version'], '5.1.1')
         self.assertEqual(len(manifest['profiles']), 11)
         for key in manifest['profiles']:
             self.assertIn(key, instructions)

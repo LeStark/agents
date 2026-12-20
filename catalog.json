@@ -4,7 +4,7 @@
     {
       "id": "einstein",
       "name": "Lestark Einstein",
-      "version": "5.1.0",
+      "version": "5.1.1",
       "summary": "Evidence synthesis and checkpointed scientific manuscript production with traceable editorial gates.",
       "runtime": "codex",
       "coordinator": "lestark-einstein",

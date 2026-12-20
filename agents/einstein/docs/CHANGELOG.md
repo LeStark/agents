@@ -1,5 +1,9 @@
 # Einstein releases
 
+## 5.1.1 · Candidate
+
+Adds a colored Lestark Innovation Lab console banner with terminal-safe fallbacks.
+
 ## 5.1.0 · Candidate
 
 Adds reproducible scientific visual plans, evidence tables, graphics and optional sandboxed LaTeX preparation.
