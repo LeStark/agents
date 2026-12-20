@@ -103,3 +103,10 @@ Ejemplo de `elementos` dentro de un párrafo de `apartados` (IDs de demostració
 ```
 
 Los controles comprueban la relación estructural, no que la interpretación de cada celda sea científicamente correcta. El especialista debe contrastar valores, unidades y descripciones con las fuentes y revisar visualmente todos los documentos.
+
+## V5.1 · Plan y ejecución visual
+
+1. `python visual_plan.py propose proyecto/revision.json plan-visual.json` propone tablas y cobertura por sección, y PRISMA solo con registros individuales conciliados. La propuesta se puede editar y verificar con `visual_plan.py verify`. Cambia a `aprobada` las entradas seleccionadas; conserva el plan y motivo de selección.
+2. `python visual_workflow.py proyecto/revision.json plan-visual.json visuales` genera tablas editables con procedencia por celda y figuras PNG/PDF más datos CSV/JSON, especificación y manifiesto. El proceso no genera ni inventa párrafos. `visuales/handoff.json` contiene cada bloque `elemento` y la sección correspondiente. Inserta cada bloque en `apartados[].elementos`, incluye su referencia en el texto y los IDs en el párrafo. Usa `visuales/assets` como `--assets-root` al exportar. Registra y conserva el plan y la carpeta completa para reproducibilidad.
+3. Las tablas con `scientific` se reconstruyen desde la matriz al validar; las figuras tienen huellas y datos asociados. Los controles no certifican científicamente las fuentes ni sustituyen una inspección visual. Ninguna conversión de unidades o metaanálisis se ejecuta automáticamente.
+4. `python latex_pipeline.py prepare proyecto paquete-latex --assets-root visuales/assets` lee el checkpoint de validación y guarda fuentes LaTeX escapadas y recursos. `python latex_pipeline.py compile paquete-latex articulo.pdf` requiere Linux con bubblewrap, compilador y distribución TeX funcionales. Sin aislamiento o dependencias, conserva el paquete y reporta el PDF como pendiente. El PDF vectorial de cada gráfico se conserva por separado; el manuscrito usa el PNG aprobado hasta que pueda verificarse la equivalencia y la compatibilidad del compilador.

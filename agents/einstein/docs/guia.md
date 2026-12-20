@@ -1,4 +1,4 @@
-# Lestark Einstein 5.0.1 para Codex (candidato)
+# Lestark Einstein 5.1.0 para Codex (candidato)
 
 [Catálogo](../../../README.es.md) · [Cambios](CHANGELOG.md) · [Evaluación](evaluation.md) · [Revistas](venue-study.md)
 
@@ -10,7 +10,7 @@ Usa Python 3.12 de 64 bits, venv y Codex. Conserva el instalador para revertir. 
 2. Abre PowerShell en la carpeta del paquete y comprueba la huella de la misma revisión.
 
 ~~~powershell
-$archivo = ".\Instalar-Lestark-Einstein-V5.0.1.py"
+$archivo = ".\Instalar-Lestark-Einstein-V5.1.0.py"
 $esperada = ((Get-Content .\SHA256SUMS -Raw) -split '\s+')[0]
 if ((Get-FileHash $archivo -Algorithm SHA256).Hash -ne $esperada) { throw "Huella diferente" }
 python $archivo --version
@@ -19,7 +19,7 @@ if ($LASTEXITCODE -eq 0) { python $archivo --comprobar }
 ~~~
 
 3. Si tienes el entorno científico compatible, puedes ejecutar `python $archivo --sin-internet` en lugar de la instalación completa y después `python $archivo --comprobar`. Esta opción omite pip. Cuando falte el entorno, ejecuta el instalador sin opciones. En macOS o Linux verifica mediante `shasum -a 256` o `sha256sum` y usa `python3`.
-4. Abre una conversación nueva de Codex. La comprobación debe mostrar el coordinador 5.0.1, 22 skills, 11 perfiles y el entorno verificado. La CLI solo se necesita para la opción `--iniciar`.
+4. Abre una conversación nueva de Codex. La comprobación debe mostrar el coordinador 5.1.0, 22 skills, 11 perfiles y el entorno verificado. La CLI solo se necesita para la opción `--iniciar`.
 5. Para probar sin un modelo ni datos privados usa `python $archivo --demo-articulo DemoArticulo`. Genera una matriz ficticia, un mapa de argumentos, un manuscrito, un dictamen con pendientes intencionales y Word. La opción `--demo DemoInforme` conserva el informe con anexos. Usa carpetas nuevas.
 
 ## Usar el agente
