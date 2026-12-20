@@ -167,8 +167,9 @@ class LatexPipelineTests(unittest.TestCase):
                          'pdflatex, Pillow, pypdf needed for synthetic rendering')
     def test_generated_figures_tables_and_citations_compile_synthetic_fixture(self):
         kpse = __import__('shutil').which('kpsewhich')
-        if not kpse or any(subprocess.run([kpse, name], capture_output=True).returncode != 0
-                           for name in ('pdflatex.fmt', 'article.cls')):
+        if not kpse or any(subprocess.run([kpse, *args], capture_output=True).returncode != 0
+                           for args in (('-engine=pdftex', '-format=fmt', 'pdflatex.fmt'),
+                                        ('article.cls',))):
             self.skipTest('Installed TeX engine lacks format or article class')
         diagram = load('latex_test_diagram', SCRIPTS / 'diagram.py')
         assets = self.f.base / 'assets'
@@ -204,8 +205,8 @@ class LatexPipelineTests(unittest.TestCase):
             self.skipTest('Sandbox TeX compiler unavailable')
         if importlib.util.find_spec('pypdf') is None:
             self.skipTest('pypdf unavailable for PDF verification')
-        for resource in ('pdflatex.fmt', 'article.cls'):
-            check = subprocess.run(['kpsewhich', resource], capture_output=True)
+        for args in (('-engine=pdftex', '-format=fmt', 'pdflatex.fmt'), ('article.cls',)):
+            check = subprocess.run(['kpsewhich', *args], capture_output=True)
             if check.returncode or not check.stdout.strip():
                 self.skipTest('Sandbox TeX distribution incomplete')
         # An externally restricted executor may forbid network namespaces.
