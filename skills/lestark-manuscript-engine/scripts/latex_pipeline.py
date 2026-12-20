@@ -170,6 +170,7 @@ def _sandbox_command(bundle, scratch):
 
 def _verify_pdf(pdf_path, article):
     """Verify substantive text and embedded images; visual inspection remains required."""
+    import re
     import unicodedata
     try:
         from pypdf import PdfReader
@@ -181,7 +182,29 @@ def _verify_pdf(pdf_path, article):
     def normalized(value):
         value = unicodedata.normalize('NFKD', str(value)).casefold()
         return ''.join(c for c in value if c.isalnum())
-    content = normalized(' '.join(page.extract_text() or '' for page in reader.pages))
+    pages = [page.extract_text() or '' for page in reader.pages]
+    content = normalized(' '.join(pages))
+    # PDF reading order can put a floating figure/table and page numbers in the
+    # middle of a paragraph. Remove only complete, known float contents from a
+    # second copy used for matching; validate each caption and cell separately
+    # against the original extraction below.
+    cleaned = normalized(' '.join(re.sub(r'(?m)^\s*\d+\s*$', '', page)
+                                  for page in pages))
+    for block in article.get('cuerpo', []):
+        if not isinstance(block, dict):
+            continue
+        kind = block.get('tipo')
+        if kind == 'figura':
+            body = normalized(block['leyenda'])
+            prefix = r'(?:figure\d+)?'
+        elif kind == 'tabla':
+            body = normalized(block['titulo']) + ''.join(
+                normalized(cell) for row in block['filas'] for cell in row)
+            prefix = r'(?:table\d+)?'
+        else:
+            continue
+        if body:
+            cleaned = re.sub(prefix + re.escape(body), '', cleaned, count=1)
     if not content:
         raise ValueError('PDF has no readable text.')
     expected = [article.get('titulo'), article.get('resumen')]
@@ -202,7 +225,7 @@ def _verify_pdf(pdf_path, article):
         if value is None:
             continue
         probe = normalized(value)
-        if len(probe) >= 3 and probe not in content:
+        if len(probe) >= 3 and probe not in content and probe not in cleaned:
             raise ValueError('PDF text or table differs from validated manuscript.')
     if figures and sum(len(page.images) for page in reader.pages) < figures:
         raise ValueError('Compiled PDF is missing figure images.')
